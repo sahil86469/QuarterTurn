@@ -15,7 +15,8 @@ dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{backgro
 <header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Private</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
 <main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
 <section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
-<p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p></aside>
+<p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><button id="googleInfo" style="width:100%">Google Calendar · Setup</button></aside>
+<dialog id="calendarHelp"><h2>Google Calendar</h2><p>One-way import from your primary calendar. Edit imported events in Google Calendar. Manual events stay in QuarterTurn.</p><p id="importCount"></p><label>Firebase UID for your private sync script<input readonly id="ownerUid" onclick="this.select()"></label><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div>
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
 <section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
@@ -46,13 +47,19 @@ function draw(){
  $('days').innerHTML='MTWTFSS'.split('').map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+6)%7)
  for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
  let day=iso(new Date(y,m,j)),b=document.createElement('button');b.textContent=j;b.className=(selected===day?'sel':today===day?'today':'')+(rows(day).length?' has':'');b.onclick=()=>select(day);$('days').append(b)}
- let items=rows(selected),done=items.filter(([k,e])=>e.done?.[selected]).length
- $('summary').textContent=items.length?'Daily progress':'Free day';$('count').textContent=done+' of '+items.length+' complete';$('bar').style.width=100*done/(items.length||1)+'%'
+ let items=rows(selected),manual=items.filter(([,e])=>e.source!=="google"),done=manual.filter(([k,e])=>e.done?.[selected]).length
+ $('summary').textContent=manual.length?'Daily progress':items.length?'Google Calendar':'Free day';$('count').textContent=manual.length?done+' of '+manual.length+' complete':items.length+' events';$('bar').style.width=100*done/(manual.length||1)+'%'
  $('list').innerHTML=items.length?'':'<p style="padding:24px;text-align:center">No events scheduled. Tap Add event to plan your day.</p>'
  for(let [k,e] of items){
  let completed=e.done?.[selected],live=!completed&&selected===today&&time>=mins(e.start)&&time<mins(e.end)
  let div=document.createElement('div');div.className='task'+(completed?' done':'')
- div.innerHTML='<button class="check" aria-label="Toggle completion">'+(completed?'✓':'')+'</button><button class="plain edit"><span class="time">'+fmt(e.start)+'<small>'+fmt(e.end)+'</small></span><span class="title" style="--c:'+cats[e.category]+'"><b>'+escapeText(e.name)+'</b><small>'+escapeText(e.category)+(e.repeat==='weekly'?' · Weekly':e.until&&e.until!==e.day?' · Daily':'')+(+e.alarm>=0?' · Reminder':'')+'</small></span></button>'+(live?'<span class="live">'+(mins(e.end)-time)+'m left</span>':'')
+ div.innerHTML='<button class="check" aria-label="Toggle completion">'+(completed?'✓':'')+'</button><button class="plain edit"><span class="time">'+fmt(e.start)+'<small>'+fmt(e.end)+'</small></span><span class="title" style="--c:'+(e.source==="google"?"#4285f4":cats[e.category])+'"><b>'+escapeText(e.name)+'</b><small>'+escapeText(e.category)+(e.repeat==='weekly'?' · Weekly':e.until&&e.until!==e.day?' · Daily':'')+(+e.alarm>=0?' · Reminder':'')+'</small></span></button>'+(live?'<span class="live">'+(mins(e.end)-time)+'m left</span>':'')
+ if(e.source==='google'){
+ div.firstChild.remove()
+ div.children[0].onclick=()=>notify('Read-only · Edit this event in Google Calendar')
+ if(e.allDay)div.querySelector('.time').textContent='All day'
+ $('list').append(div);continue
+ }
  div.firstChild.onclick=()=>save(k+'/done/'+selected,!completed)
  div.children[1].onclick=()=>edit(k);$('list').append(div)
  }
@@ -113,6 +120,12 @@ async function cloud(){
  $('auth').close();$('account').innerHTML='<button id="manage">Displays</button> <button id="logout">Sign out</button>';$('logout').onclick=async()=>{await firebase.auth().signOut();location.reload()}
  const db=firebase.database();db.ref('.info/connected').on('value',s=>{connected=s.val()===true;$('hint').textContent=connected?'Connected to Firebase':'Reconnecting…'})
  const devices=db.ref('devices')
+ $('ownerUid').value=user.uid
+ $('googleInfo').onclick=()=>{
+ const count=Object.values(events).filter(e=>e.source==='google').length
+ $('importCount').textContent=count+' imported entries in this planner. Background updates require the separate Google Apps Script.'
+ $('calendarHelp').showModal()
+ }
  $('manage').onclick=()=>$('devices').showModal()
  $('closeDevices').onclick=()=>$('devices').close()
  const message=s=>$('pairStatus').textContent=s
