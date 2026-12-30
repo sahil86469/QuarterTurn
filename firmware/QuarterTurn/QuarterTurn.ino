@@ -14,8 +14,9 @@ using namespace esp_panel::board;
 #include <esp_crt_bundle.h>
 #include <cJSON.h>
 #include <Preferences.h>
-const char *ssid="YOUR_WIFI_NAME";
-const char *password="YOUR_WIFI_PASSWORD";
+#if __has_include("Provision.h")
+#include "Provision.h"
+#endif
 #include "FrameUI.h"
 #include "WeatherFeed.h"
 #include "FirebaseFeed.h"
@@ -47,10 +48,22 @@ void setup() {
     lvgl_port_unlock();
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
-    WiFi.begin(ssid,password);
+    Preferences boot;
+    if(!boot.begin("qtboot",false)){Serial.println("NVS init failed");return;}
+#ifdef QT_FIRST_INSTALL
+    boot.putString("ssid",QT_SSID);
+    boot.putString("password",QT_PASSWORD);
+    boot.putString("pub",QT_PUBLIC);
+#endif
+    Release::publicKey=boot.getString("pub","");
+    String network=boot.getString("ssid",""),pass=boot.getString("password","");
+    boot.end();
+    if(network.isEmpty()){Serial.println("Missing Provision.h - USB setup required");return;}
+    WiFi.begin(network.c_str(),pass.c_str());
     configTzTime("AEST-10AEDT,M10.1.0/2,M4.1.0/3","pool.ntp.org","time.google.com","time.cloudflare.com");
 }
 void loop(){
+    if(Release::poll())return;
     static uint32_t lastRetry=0;
     if(WiFi.status()!=WL_CONNECTED){
         if(millis()-lastRetry>=30000){lastRetry=millis();WiFi.reconnect();}

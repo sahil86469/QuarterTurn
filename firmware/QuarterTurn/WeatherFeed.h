@@ -7,6 +7,7 @@ static Preferences settings;
 static lv_img_dsc_t pic={};
 static lv_obj_t *screenImage;
 static bool dirty=true;
+#include "Updater.h"
 static void refreshDisplay(lv_timer_t*){
  if(Frame::current.synced && time(nullptr)-Frame::current.synced>150){Frame::replaceCalendar(nullptr,time(nullptr));strcpy(Frame::statusText,"Offline - waiting for sync");dirty=true;}
  static time_t previous=-1;
@@ -16,7 +17,11 @@ static void refreshDisplay(lv_timer_t*){
  time_t tick=Frame::agenda?now/5:(Frame::weather?now/60:now);
  if(!dirty && tick==previous && online==connected)return;
  dirty=false;previous=tick;connected=online;
+ if(Release::visible)Release::screen();
+ else{
  Frame::drawScreen(now,online);
+ if(!Frame::weather&&!Frame::agenda)Frame::label("OTA",581,36,18,Frame::col[2],2);
+ }
  lv_obj_invalidate(screenImage);
 }
 static void tapDisplay(lv_event_t*){
@@ -24,6 +29,8 @@ static void tapDisplay(lv_event_t*){
  if(!input)return;
  lv_point_t p;
  lv_indev_get_point(input,&p);
+ if(Release::visible){Release::tap(p.x,p.y);dirty=true;refreshDisplay(nullptr);return;}
+ if(!Frame::weather&&!Frame::agenda&&p.y<74&&p.x>534&&p.x<625){Release::visible=true;dirty=true;refreshDisplay(nullptr);return;}
  if(Frame::agenda){
    if(p.y<66 && p.x<157)Frame::agenda=false;
    else if(p.y<66 && p.x>658){Frame::night=!Frame::night;settings.putBool("dark",Frame::night);Frame::loadArt();}
