@@ -1,0 +1,100 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>QuarterTurn • Planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif;--bg:#f3f6f6;--card:white;--ink:#183338;--mut:#607779;--line:#e1eaea;--accent:#08796e;--soft:#e2f4ee}
+body.dark{color-scheme:dark;--bg:#101c21;--ink:#f3fafa;--card:#192c31;--line:#32474b;--mut:#abc2c4;--soft:#224742;--accent:#68dfc4}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);padding:11px 14px;border-radius:11px;cursor:pointer}button:hover{filter:brightness(.94);box-shadow:0 0 0 2px var(--soft)}
+header{background:var(--card);border-bottom:1px solid var(--line)}nav,main{max-width:1140px;margin:auto;padding:0 24px}nav,.row{display:flex;align-items:center;gap:10px}nav{height:76px}strong{font-size:21px;letter-spacing:-.9px}small,.sub{color:var(--mut);font-size:13px}i{flex:1}main{display:grid;grid-template-columns:322px 1fr;gap:28px;margin-top:34px;margin-bottom:36px}
+section,dialog{background:var(--card);border:1px solid var(--line);border-radius:21px;overflow:hidden;color:inherit;box-shadow:0 4px 14px #102b3104}
+.hero{background:#123e45;color:white;position:relative;height:180px;padding:23px;border:0}.hero svg{position:absolute;bottom:0;right:0;width:100%}#clock{font-size:34px;font-weight:bold;letter-spacing:-1px;margin-top:6px;position:relative}
+#month{padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center;margin-top:13px}.grid button,.plain{border:0;padding:7px;background:transparent}.grid button{height:39px;position:relative;font-size:14px}.grid small{padding:8px 0}.grid .sel,.primary{background:#08796e;color:white;font-weight:bold;border-color:transparent}.grid .has:after{content:'';position:absolute;bottom:3px;left:46%;background:currentColor;width:4px;height:4px;border-radius:50%}.today{color:var(--accent);font-weight:bold;background:var(--soft)!important}
+article{min-width:0}.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:bold;color:var(--accent)}h1{font-size:32px;letter-spacing:-1.2px;margin:7px 0 0}.top{margin:5px 0 22px}.progress{padding:18px 22px;background:var(--soft);border-radius:16px;margin-bottom:18px}.track{height:6px;border-radius:5px;background:#719b962e;margin-top:12px}.track div{height:100%;background:var(--accent);border-radius:6px}
+.task{display:flex;gap:15px;align-items:center;padding:21px;border-top:1px solid var(--line)}.task:first-child{border:0}.edit{display:flex;flex:1;align-items:center;gap:18px;text-align:left;min-width:0}.time{font-size:14px;width:75px;flex:none;font-variant-numeric:tabular-nums}.time small,.title small{display:block;margin-top:6px}.title{border-left:4px solid var(--c);padding:3px 0 3px 15px;overflow-wrap:anywhere;font-size:17px}.done b{text-decoration:line-through;color:var(--mut)}.check{border-radius:50%;width:28px;height:28px;padding:0;border:2px solid var(--line)}.done .check{background:#08796e;color:white;border:0}.live{color:var(--accent);font-size:12px;font-weight:bold;background:var(--soft);border-radius:8px;padding:6px}
+dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{background:#08272b70}label{display:block;flex:1;min-width:0;font-size:14px;margin-bottom:16px}input,select{display:block;width:100%;margin-top:6px}h2{margin:0 0 19px}#notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#153d43;color:white;padding:15px;border-radius:12px;z-index:10}#notice:empty{display:none}#account{font-size:13px}aside p{line-height:1.6}
+@media(max-width:800px){main{grid-template-columns:1fr;margin-top:16px;gap:15px}nav,main{padding:0 12px}nav{height:62px;gap:5px}strong{font-size:18px}nav button{padding:9px}.hero{height:98px;padding:15px}.hero svg{width:230px}.hero #clock{font-size:26px}#month{margin:12px 0 0;padding:10px}.grid{margin-top:2px}.grid button{height:34px}aside p{display:none}h1{font-size:22px}.task{padding:13px 10px;gap:5px}.edit{gap:5px}.title{font-size:15px;padding-left:9px}.time{width:68px;font-size:13px}.top{margin-bottom:12px}.primary{padding:11px}.live{font-size:11px;padding:3px}}
+</style>
+<header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Local only</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
+<main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
+<section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
+<p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p></aside>
+<article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div>
+<div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
+<section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
+<dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><label>Date<input id="day" type="date" required></label><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><label>Category<select id="category"></select></label><label>Repeat<select id="repeat"><option value="once">Once</option><option value="weekly">Weekly on this weekday</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Changes to weekly events apply to the entire series.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
+<dialog id="auth"><form id="login"><h2>Sign in to QuarterTurn</h2><label>Email<input type="email" id="email" required></label><label>Password<input type="password" id="password" required></label><button class="primary">Sign in</button><p id="error"></p></form></dialog><div id="notice" role="status"></div>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id),cats={Work:'#168979',Study:'#7771ce',Fitness:'#e39038',Personal:'#dd7281',Projects:'#338acf'}
+const now=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Australia/Sydney'})),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),pad=n=>String(n).padStart(2,'0'),date=s=>new Date(s+'T12:00:00'),fmt=t=>((+t.slice(0,2)%12)||12)+t.slice(2)+(+t.slice(0,2)>=12?' PM':' AM'),mins=t=>+t.slice(0,2)*60 + +t.slice(3)
+let today=iso(now()),selected=today,month=date(today),events={},editing,ref,connected=false
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const examples=()=>Object.fromEntries([['Morning workout','07:00','08:00','Fitness'],['Internship','08:30','12:30','Work'],['Lunch break','12:30','13:15','Personal'],['Robotics lab','14:00','16:30','Projects'],['ROS 2 study','18:00','19:00','Study'],['Evening walk','20:00','20:30','Fitness']].map(([name,start,end,category],i)=>['sample'+i,{name,start,end,category,day:today,repeat:'once',alarm:'-1',sample:true,done:i<2?{[today]:true}:{}}]))
+const rows=d=>Object.entries(events).filter(([k,e])=>e.day===d||(e.repeat==='weekly'&&d>=e.day&&date(d).getDay()===date(e.day).getDay())).sort((a,b)=>a[1].start.localeCompare(b[1].start))
+function select(d){selected=d;month=date(d);draw()}
+function draw(){
+ const n=now(),time=n.getHours()*60+n.getMinutes(),d=date(selected),y=month.getFullYear(),m=month.getMonth()
+ $('clock').textContent=fmt(pad(n.getHours())+':'+pad(n.getMinutes()))
+ $('monthName').textContent=month.toLocaleString('en-AU',{month:'long',year:'numeric'})
+ $('heading').textContent=selected===today?'TODAY':'DAILY SCHEDULE'
+ $('dateTitle').textContent=d.toLocaleString('en-AU',{weekday:'long',month:'short',day:'numeric'})
+ $('days').innerHTML='MTWTFSS'.split('').map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+6)%7)
+ for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
+ let day=iso(new Date(y,m,j)),b=document.createElement('button');b.textContent=j;b.className=(selected===day?'sel':today===day?'today':'')+(rows(day).length?' has':'');b.onclick=()=>select(day);$('days').append(b)}
+ let items=rows(selected),done=items.filter(([k,e])=>e.done?.[selected]).length
+ $('summary').textContent=items.length?'Daily progress':'Free day';$('count').textContent=done+' of '+items.length+' complete';$('bar').style.width=100*done/(items.length||1)+'%'
+ $('list').innerHTML=items.length?'':'<p style="padding:24px;text-align:center">No events scheduled. Tap Add event to plan your day.</p>'
+ for(let [k,e] of items){
+ let completed=e.done?.[selected],live=!completed&&selected===today&&time>=mins(e.start)&&time<mins(e.end)
+ let div=document.createElement('div');div.className='task'+(completed?' done':'')
+ div.innerHTML='<button class="check" aria-label="Toggle completion">'+(completed?'✓':'')+'</button><button class="plain edit"><span class="time">'+fmt(e.start)+'<small>'+fmt(e.end)+'</small></span><span class="title" style="--c:'+cats[e.category]+'"><b>'+escapeText(e.name)+'</b><small>'+escapeText(e.category)+(e.repeat==='weekly'?' · Weekly':'')+(+e.alarm>=0?' · Reminder':'')+'</small></span></button>'+(live?'<span class="live">'+(mins(e.end)-time)+'m left</span>':'')
+ div.firstChild.onclick=()=>save(k+'/done/'+selected,!completed)
+ div.children[1].onclick=()=>edit(k);$('list').append(div)
+ }
+ $('clear').hidden=!Object.values(events).some(e=>e.sample)
+ $('hint').textContent=window.firebaseConfig?'Changes sync to your private Firebase account.':$('clear').hidden?'Saved in this browser on this device.':'Sample schedule · Saved in this browser only.'
+}
+function notify(s){$('notice').textContent=s;clearTimeout(window.toast);window.toast=setTimeout(()=>$('notice').textContent='',12000)}
+async function save(path,value){
+ if(window.firebaseConfig){
+ if(!connected||!ref){notify('Offline. Reconnect before saving.');return false}
+ try{await ref.child(path).set(value);return true}catch{notify('Save failed. Check your database rules.');return false}}
+ let [key,sub,day]=path.split('/'),copy=JSON.parse(JSON.stringify(events))
+ if(sub){copy[key].done??={};copy[key].done[day]=value}
+ else if(value===null)delete copy[key];else copy[key]=value
+ try{localStorage.setItem('quarter-v1',JSON.stringify(copy))}catch{notify('Browser storage unavailable');return false}
+ events=copy;draw();return true
+}
+$('category').innerHTML=Object.keys(cats).map(c=>'<option>'+c+'</option>').join('')
+function edit(k){editing=k;let e=events[k]||{name:'',day:selected,start:'09:00',end:'10:00',category:'Work',repeat:'once',alarm:'-1'}
+ for(let id of ['name','day','start','end','category','repeat','alarm'])$(id).value=e[id]
+ $('remove').hidden=!k;$('action').textContent=k?'Edit event':'New event';$('editor').showModal()}
+$('entry').onsubmit=async ev=>{ev.preventDefault();let e={};for(let id of ['name','day','start','end','category','repeat','alarm'])e[id]=$(id).value.trim()
+ if(!e.name||e.end<=e.start)return alert('Enter a title and an end time after the start.')
+ e.done=events[editing]?.done||{}
+ if(await save(editing||crypto.randomUUID(),e)){$('editor').close();select(e.day)}}
+$('remove').onclick=async()=>{if(confirm('Delete this event and all its repeats?')&&await save(editing,null))$('editor').close()}
+$('clear').onclick=async()=>{for(let [k,e] of Object.entries(events))if(e.sample)await save(k,null)}
+$('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('editor').close()
+$('today').onclick=()=>select(today)
+for(let [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>select(iso(new Date(month.getFullYear(),month.getMonth()+delta,1)))
+function theme(dark){document.body.classList.toggle('dark',dark);$('mode').textContent=dark?'☀':'☾';localStorage.setItem('qt-dark',dark)}
+$('mode').onclick=()=>theme(!document.body.classList.contains('dark'));theme(localStorage.getItem('qt-dark')==='true')
+let sent=new Set(),minute=''
+setInterval(()=>{let n=now(),day=iso(n),t=n.getHours()*60+n.getMinutes()
+if(day!==today){let follow=selected===today;today=day;if(follow)select(day)}
+if(minute!==day+t){minute=day+t;draw()}
+let tomorrow=new Date(n);tomorrow.setDate(n.getDate()+1)
+for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if(+e.alarm>=0&&!e.done?.[d]&&offset+mins(e.start)-e.alarm===t&&!sent.has(k+d)){sent.add(k+d);notify(e.name+' · '+fmt(e.start))}
+},3000)
+async function cloud(){
+ $('auth').showModal();$('auth').oncancel=e=>e.preventDefault()
+ for(let part of ['app','auth','database'])await new Promise((resolve,reject)=>{let el=document.createElement('script');el.onload=resolve;el.onerror=reject;el.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-'+part+'-compat.js';document.head.append(el)})
+ firebase.initializeApp(window.firebaseConfig)
+ $('login').onsubmit=async e=>{e.preventDefault();try{await firebase.auth().signInWithEmailAndPassword($('email').value,$('password').value)}catch{$('error').textContent='Sign-in failed. Check your account and connection.'}}
+ firebase.auth().onAuthStateChanged(user=>{if(!user)return
+ $('auth').close();$('account').innerHTML='<button id="logout">Sign out</button>';$('logout').onclick=async()=>{await firebase.auth().signOut();location.reload()}
+ const db=firebase.database();db.ref('.info/connected').on('value',s=>connected=s.val()===true)
+ ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};draw()},()=>notify('Database access denied. Check your rules.'))})
+}
+if(window.firebaseConfig)cloud().catch(()=>$('error').textContent='Cannot connect to Firebase. Check config.js and internet access.')
+else{events=JSON.parse(localStorage.getItem('quarter-v1')||'null')||examples();localStorage.setItem('quarter-v1',JSON.stringify(events));draw()}
+</script></html>
