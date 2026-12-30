@@ -16,7 +16,7 @@ static int percent=-1;
 static void screen(){
  using namespace Frame;
  rect(0,0,800,480,night?rgb(0x091720):rgb(0xeff4f8));
- if(!busy)label("< Clock",25,36,18,col[2]);
+ if(!busy)label("< Home",25,36,18,col[2]);
  label("Software update",400,53,31,ink,2);
  char s[72];snprintf(s,sizeof s,"QuarterTurn   /   Build %u",unsigned(QT_BUILD));
  label(s,400,121,23,mut,2);

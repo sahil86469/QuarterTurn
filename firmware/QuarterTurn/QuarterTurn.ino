@@ -1,5 +1,4 @@
-// Replace the main .ino contents in a COPY of Waveshare 09_lvgl_v8_demo.
-// Keep the vendor's port and board configuration files in the same folder.
+// Waveshare ESP32-S3-Touch-LCD-4.3. See README.md for USB setup.
 #include <Arduino.h>
 #include <esp_display_panel.hpp>
 #include <lvgl.h>

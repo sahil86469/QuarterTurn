@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>QuarterTurn · USB setup</title>
+<style>
+body{font:16px/1.5 system-ui;background:#e7f2f1;color:#123840;max-width:680px;margin:4vh auto;padding:18px}section{padding:24px;background:white;border-radius:18px;margin:14px 0}h1,h2{margin:0}h2{font-size:20px}input,button{display:block;box-sizing:border-box;padding:12px;border:1px solid #bdccce;border-radius:10px;font:inherit;width:100%;margin:8px 0}button{background:#007569;color:white;font-weight:bold;cursor:pointer}button:disabled{background:#789995}a{color:#006660}code{background:#eff6f6;font-size:15px}small{display:block}label{display:block;margin-top:12px}
+</style>
+<h1>QuarterTurn / First USB install</h1>
+<p>Use this local page once per signing key. Open it from the extracted ZIP in Chrome or Edge. Wi-Fi information stays on this computer. Do not commit the generated file.</p>
+<section><h2>1 · Create a matching key pair</h2><p>Keep this page open until you have completed all three steps. Generating another key pair later means you must provision the new public key over USB again.</p>
+<button id="make">Generate keys locally</button><div id="pair" hidden>
+<label>Private signing key<input readonly id="secret" type="password" autocomplete="off"></label>
+<button id="copy">Copy private key</button><small>Keep a backup in your password manager. Never share this key in chat, source files or public releases.</small>
+</div></section>
+<section><h2>2 · Add the GitHub repository secret</h2>
+<p>Open <a target="_blank" rel="noreferrer" href="https://github.com/sahil86469/QuarterTurn/settings/secrets/actions/new">New repository secret</a>. Name it <code>QT_SIGNING_KEY</code>. Paste the private key into Secret, click Add secret, then return here.</p>
+<label><input style="width:auto;display:inline" type="checkbox" id="done"> I stored the key and added the repository secret.</label></section>
+<section><h2>3 · Prepare the display</h2>
+<label>2.4 GHz Wi-Fi name<input id="ssid" maxlength="32" autocomplete="off"></label>
+<label>Wi-Fi password<input id="pass" type="password" maxlength="64" autocomplete="off"></label>
+<button id="exportBtn" disabled>Download Provision.h</button>
+<p>Move the downloaded file beside <code>QuarterTurn.ino</code> in the extracted QuarterTurn folder. It contains your Wi-Fi password and only the public verification key. Keep this folder private. Follow README.md for USB installation.</p></section>
+<script>
+const $=s=>document.getElementById(s)
+let pub=''
+$('make').onclick=async()=>{
+ $('make').disabled=true
+ try{
+ const keys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify'])
+ const bytes=async (f,k)=>new Uint8Array(await crypto.subtle.exportKey(f,k))
+ pub=Array.from(await bytes('spki',keys.publicKey),n=>n.toString(16).padStart(2,'0')).join('')
+ if(pub.length!==182)throw Error()
+ $('secret').value=btoa(String.fromCharCode(...await bytes('pkcs8',keys.privateKey)))
+ $('pair').hidden=false;$('make').textContent='Key pair created';$('exportBtn').disabled=false
+ }catch{alert('Reopen the local file in Chrome or Edge.');$('make').disabled=false}
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('secret').value);$('copy').textContent='Copied. Paste in GitHub Secrets'}catch{$('secret').type='text';$('secret').select();alert('Use Ctrl+C to copy. Keep the key private.')}}
+$('exportBtn').onclick=()=>{
+ const s=$('ssid').value,p=$('pass').value
+ if(!$('done').checked||!s||!pub||new TextEncoder().encode(s).length>32)return alert('Check the network name and confirm you saved the signing key.')
+ const lit=v=>Array.from(new TextEncoder().encode(v),c=>'\\'+c.toString(8).padStart(3,'0')).join('')
+ const content='#pragma once\n#define QT_FIRST_INSTALL 1\n#define QT_SSID "'+lit(s)+'"\n#define QT_PASSWORD "'+lit(p)+'"\n#define QT_PUBLIC "'+pub+'"\n'
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}));a.download='Provision.h';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+</script>
