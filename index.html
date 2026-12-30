@@ -12,7 +12,7 @@ article{min-width:0}.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:bol
 dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{background:#08272b70}label{display:block;flex:1;min-width:0;font-size:14px;margin-bottom:16px}input,select{display:block;width:100%;margin-top:6px}h2{margin:0 0 19px}#notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#153d43;color:white;padding:15px;border-radius:12px;z-index:10}#notice:empty{display:none}#account{font-size:13px}aside p{line-height:1.6}
 @media(max-width:800px){main{grid-template-columns:1fr;margin-top:16px;gap:15px}nav,main{padding:0 12px}nav{height:62px;gap:5px}strong{font-size:18px}nav button{padding:9px}.hero{height:98px;padding:15px}.hero svg{width:230px}.hero #clock{font-size:26px}#month{margin:12px 0 0;padding:10px}.grid{margin-top:2px}.grid button{height:34px}aside p{display:none}h1{font-size:22px}.task{padding:13px 10px;gap:5px}.edit{gap:5px}.title{font-size:15px;padding-left:9px}.time{width:68px;font-size:13px}.top{margin-bottom:12px}.primary{padding:11px}.live{font-size:11px;padding:3px}}
 </style>
-<header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Local only</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
+<header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Private</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
 <main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
 <section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
 <p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p></aside>
@@ -20,8 +20,10 @@ dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{backgro
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
 <section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
 <dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><label>Date<input id="day" type="date" required></label><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><label>Category<select id="category"></select></label><label>Repeat<select id="repeat"><option value="once">Once</option><option value="weekly">Weekly on this weekday</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Changes to weekly events apply to the entire series.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
-<dialog id="auth"><form id="login"><h2>Sign in to QuarterTurn</h2><label>Email<input type="email" id="email" required></label><label>Password<input type="password" id="password" required></label><button class="primary">Sign in</button><p id="error"></p></form></dialog><div id="notice" role="status"></div>
-<script src="config.js"></script>
+<dialog id="auth"><form id="login"><p class="eyebrow">QUARTERTURN</p><h2>Your daily planner</h2><p>Sign in with the project owner’s Google account to sync your schedule across devices.</p><button class="primary" id="signin" disabled>Continue with Google</button><p id="error" role="alert"></p></form></dialog><div id="notice" role="status"></div>
+<script>
+window.firebaseConfig={apiKey:"AIzaSyD4BMplSs0qdA5GqJQGcAYznT-ppf5Lxzo",authDomain:"quarterturn-322a6.firebaseapp.com",databaseURL:"https://quarterturn-322a6-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"quarterturn-322a6",appId:"1:685098201551:web:842bd903b9062aafb6e2ba"}
+</script>
 <script>
 const $=id=>document.getElementById(id),cats={Work:'#168979',Study:'#7771ce',Fitness:'#e39038',Personal:'#dd7281',Projects:'#338acf'}
 const now=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Australia/Sydney'})),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),pad=n=>String(n).padStart(2,'0'),date=s=>new Date(s+'T12:00:00'),fmt=t=>((+t.slice(0,2)%12)||12)+t.slice(2)+(+t.slice(0,2)>=12?' PM':' AM'),mins=t=>+t.slice(0,2)*60 + +t.slice(3)
@@ -89,12 +91,16 @@ async function cloud(){
  $('auth').showModal();$('auth').oncancel=e=>e.preventDefault()
  for(let part of ['app','auth','database'])await new Promise((resolve,reject)=>{let el=document.createElement('script');el.onload=resolve;el.onerror=reject;el.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-'+part+'-compat.js';document.head.append(el)})
  firebase.initializeApp(window.firebaseConfig)
- $('login').onsubmit=async e=>{e.preventDefault();try{await firebase.auth().signInWithEmailAndPassword($('email').value,$('password').value)}catch{$('error').textContent='Sign-in failed. Check your account and connection.'}}
- firebase.auth().onAuthStateChanged(user=>{if(!user)return
+ $('signin').disabled=false
+ $('login').onsubmit=async e=>{
+ e.preventDefault();$('error').textContent=''
+ try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+ catch(err){$('error').textContent='Sign-in did not finish. '+err.code}
+ }
+ firebase.auth().onAuthStateChanged(user=>{if(!user){events={};ref=null;draw();$('account').textContent='Private';if(!$('auth').open)$('auth').showModal();return}
  $('auth').close();$('account').innerHTML='<button id="logout">Sign out</button>';$('logout').onclick=async()=>{await firebase.auth().signOut();location.reload()}
- const db=firebase.database();db.ref('.info/connected').on('value',s=>connected=s.val()===true)
- ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};draw()},()=>notify('Database access denied. Check your rules.'))})
+ const db=firebase.database();db.ref('.info/connected').on('value',s=>{connected=s.val()===true;$('hint').textContent=connected?'Connected to Firebase':'Reconnecting…'})
+ ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};draw()},async()=>{events={};draw();await firebase.auth().signOut();$('error').textContent='This account cannot access the schedule. Choose the owner account.'})})
 }
-if(window.firebaseConfig)cloud().catch(()=>$('error').textContent='Cannot connect to Firebase. Check config.js and internet access.')
-else{events=JSON.parse(localStorage.getItem('quarter-v1')||'null')||examples();localStorage.setItem('quarter-v1',JSON.stringify(events));draw()}
+draw();cloud().catch(()=>$('error').textContent='Cannot connect to Firebase. Check config.js and internet access.')
 </script></html>
