@@ -41,7 +41,7 @@ dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{backgro
 <section id="highlights"><div class="row"><h2>Monthly highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
 <section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
-<dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
+<dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option><option value="biweekly">Every 2 weeks</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
 <dialog id="devices"><form id="pairForm"><div class="row"><h2>Pair a display</h2><i></i><button type="button" id="closeDevices">Close</button></div>
 <p>Open Weather → Schedule on your ESP32. Enter the device ID exactly as shown, including capital letters.</p>
 <label>Display ID<input id="deviceId" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" style="font:15px monospace"></label>
@@ -57,13 +57,13 @@ const now=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Australia/Sy
 let today=iso(now()),selected=today,month=date(today),events={},editing,ref,connected=false
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const examples=()=>Object.fromEntries([['Morning workout','07:00','08:00','Fitness'],['Internship','08:30','12:30','Work'],['Lunch break','12:30','13:15','Personal'],['Robotics lab','14:00','16:30','Projects'],['ROS 2 study','18:00','19:00','Study'],['Evening walk','20:00','20:30','Fitness']].map(([name,start,end,category],i)=>['sample'+i,{name,start,end,category,day:today,repeat:'once',alarm:'-1',sample:true,done:i<2?{[today]:true}:{}}]))
-const rows=d=>Object.entries(events).filter(([k,e])=>d>=e.day&&(!e.until||d<=e.until)&&(e.repeat==='weekly'?date(d).getDay()===date(e.day).getDay():!!e.until||d===e.day)).sort((a,b)=>a[1].start.localeCompare(b[1].start))
+const rows=d=>Object.entries(events).filter(([k,e])=>d>=e.day&&(!e.until||d<=e.until)&&(e.repeat==='biweekly'?(Date.parse(d)-Date.parse(e.day))%1209600000===0:e.repeat==='weekly'?date(d).getDay()===date(e.day).getDay():!!e.until||d===e.day)).sort((a,b)=>a[1].start.localeCompare(b[1].start))
 function select(d){selected=d;month=date(d);draw()}
 function priorityOf(e){return ['critical','important'].includes(e.priority)?e.priority:'normal'}
 function rankMenu(k,e){
  const menu=document.createElement('select')
  menu.className='rank '+priorityOf(e)
- menu.setAttribute('aria-label','Priority for '+e.name+(e.until||e.repeat==='weekly'?' (entire series)':''))
+ menu.setAttribute('aria-label','Priority for '+e.name+(e.until||e.repeat==='weekly'||e.repeat==='biweekly'?' (entire series)':''))
  menu.title='Priority for the entire event, including repeats'
  for(const v of ['normal','important','critical'])menu.add(new Option(v[0].toUpperCase()+v.slice(1),v))
  menu.value=priorityOf(e)
@@ -116,7 +116,7 @@ function draw(){
  for(let [k,e] of items){
  let completed=e.done?.[selected],live=!completed&&selected===today&&time>=mins(e.start)&&time<mins(e.end)
  let div=document.createElement('div');div.className='task'+(completed?' done':'')
- div.innerHTML='<button class="check" aria-label="Toggle completion">'+(completed?'✓':'')+'</button><button class="plain edit"><span class="time">'+fmt(e.start)+'<small>'+fmt(e.end)+'</small></span><span class="title" style="--c:'+(e.source==="google"?"#4285f4":cats[e.category])+'"><b>'+escapeText(e.name)+'</b><small>'+escapeText(e.category)+(e.repeat==='weekly'?' · Weekly':e.until&&e.until!==e.day?' · Daily':'')+(+e.alarm>=0?' · Reminder':'')+'</small></span></button>'+(live?'<span class="live">'+(mins(e.end)-time)+'m left</span>':'')
+ div.innerHTML='<button class="check" aria-label="Toggle completion">'+(completed?'✓':'')+'</button><button class="plain edit"><span class="time">'+fmt(e.start)+'<small>'+fmt(e.end)+'</small></span><span class="title" style="--c:'+(e.source==="google"?"#4285f4":cats[e.category])+'"><b>'+escapeText(e.name)+'</b><small>'+escapeText(e.category)+(e.repeat==='biweekly'?' · Every 2 weeks':e.repeat==='weekly'?' · Weekly':e.until&&e.until!==e.day?' · Daily':'')+(+e.alarm>=0?' · Reminder':'')+'</small></span></button>'+(live?'<span class="live">'+(mins(e.end)-time)+'m left</span>':'')
  if(e.source==='google'){
  div.firstChild.remove()
  div.children[0].onclick=()=>notify('Read-only · Edit this event in Google Calendar')
@@ -144,7 +144,7 @@ async function save(path,value){
 $('category').innerHTML=Object.keys(cats).map(c=>'<option>'+c+'</option>').join('')
 function rangeHelpText(){
  $('until').min=$('day').value
- $('rangeHelp').textContent=$('repeat').value==='weekly'?'Weekly on the start weekday. Leave To date blank to repeat indefinitely.':'Use the same hours each day, including both dates. Leave To date blank for one day.'
+ $('rangeHelp').textContent=$('repeat').value==='biweekly'?'Every 14 days from the start date. Leave To date blank to continue indefinitely.':$('repeat').value==='weekly'?'Weekly on the start weekday. Leave To date blank to repeat indefinitely.':'Use the same hours each day, including both dates. Leave To date blank for one day.'
 }
 $('day').onchange=$('repeat').onchange=rangeHelpText
 function edit(k){editing=k;let e=events[k]||{name:'',day:selected,start:'09:00',end:'10:00',category:'Work',repeat:'once',alarm:'-1'}
