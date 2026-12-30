@@ -38,7 +38,7 @@ dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{backgro
 <p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><button id="googleInfo" style="width:100%">Google Calendar · Setup</button></aside>
 <dialog id="calendarHelp"><h2>Google Calendar</h2><p>One-way import from your primary calendar. Edit imported events in Google Calendar. Manual events stay in QuarterTurn.</p><p id="importCount"></p><label>Firebase UID for your private sync script<input readonly id="ownerUid" onclick="this.select()"></label><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div>
-<section id="highlights"><div class="row"><h2>Monthly highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
+<section id="highlights"><div class="row"><h2>Highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
 <section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
 <dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option><option value="biweekly">Every 2 weeks</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
@@ -73,28 +73,29 @@ function rankMenu(k,e){
  }
  return menu
 }
-function highlightsFor(y,m){
- const seen=new Set(),out=[]
- for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
- const day=iso(new Date(y,m,j))
- if(day<today)continue
+function highlightsFor(){
+ const out=[]
+ for(let days=0;days<=30;days++){
+ const d=date(today)
+ d.setDate(d.getDate()+days)
+ const day=iso(d)
  for(const [k,e] of rows(day)){
- if(seen.has(k)||priorityOf(e)==='normal'||e.done?.[day]||e.source==='google')continue
- seen.add(k);out.push({day,k,e,days:Math.round((date(day)-date(today))/86400000)})
+ if(priorityOf(e)==='normal'||e.done?.[day]||e.source==='google')continue
+ out.push({day,k,e,days})
  }
  }
  return out
 }
-function drawHighlights(y,m){
+function drawHighlights(){
  const box=$('hlList'),prev=box.scrollTop
- $('hlMonth').textContent=$('monthName').textContent
- const items=highlightsFor(y,m)
+ $('hlMonth').textContent='Today + next 30 days'
+ const items=highlightsFor()
  box.replaceChildren()
  if(!items.length)box.innerHTML='<p class="sub">No upcoming highlights. Set an event to <b>Important</b> or <b>Critical</b> to show it here.</p>'
  for(const {day,k,e,days} of items){
  const line=document.createElement('div'),jump=document.createElement('button'),dt=date(day)
  line.className='row';jump.className='plain jump'
- jump.innerHTML='<time>'+dt.getDate()+'<small>'+dt.toLocaleDateString('en-AU',{weekday:'short'})+'</small></time><span><b>'+escapeText(e.name)+'</b><small>'+fmt(e.start)+' · '+(days===0?'Today':days===1?'Tomorrow':'In '+days+' days')+'</small></span>'
+ jump.innerHTML='<time>'+dt.getDate()+'<small>'+dt.toLocaleDateString('en-AU',{month:'short'})+'</small></time><span><b>'+escapeText(e.name)+'</b><small>'+fmt(e.start)+' · '+(days===0?'Today':days===1?'Tomorrow':'In '+days+' days')+'</small></span>'
  jump.onclick=()=>{select(day);$('list').scrollIntoView({block:'nearest',behavior:'smooth'})}
  line.append(jump,rankMenu(k,e));box.append(line)
  }
@@ -109,7 +110,7 @@ function draw(){
  $('days').innerHTML='MTWTFSS'.split('').map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+6)%7)
  for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
  let day=iso(new Date(y,m,j)),b=document.createElement('button');b.textContent=j;b.className=(selected===day?'sel':today===day?'today':'')+(rows(day).length?' has':'');let pendingRanks=rows(day).filter(([,e])=>!e.done?.[day]).map(([,e])=>priorityOf(e));b.className+=pendingRanks.includes('critical')?' red':pendingRanks.includes('important')?' gold':'';b.onclick=()=>select(day);$('days').append(b)}
- drawHighlights(y,m)
+ drawHighlights()
  let items=rows(selected),manual=items.filter(([,e])=>e.source!=="google"),done=manual.filter(([k,e])=>e.done?.[selected]).length
  $('summary').textContent=manual.length?'Daily progress':items.length?'Google Calendar':'Free day';$('count').textContent=manual.length?done+' of '+manual.length+' complete':items.length+' events';$('bar').style.width=100*done/(manual.length||1)+'%'
  $('list').innerHTML=items.length?'':'<p style="padding:24px;text-align:center">No events scheduled. Tap Add event to plan your day.</p>'
@@ -167,7 +168,7 @@ function theme(dark){document.body.classList.toggle('dark',dark);$('mode').textC
 $('mode').onclick=()=>theme(!document.body.classList.contains('dark'));theme(localStorage.getItem('qt-dark')==='true')
 let sent=new Set(),minute=''
 setInterval(()=>{let n=now(),day=iso(n),t=n.getHours()*60+n.getMinutes()
-if(day!==today){let follow=selected===today;today=day;if(follow)select(day)}
+if(day!==today){let follow=selected===today;today=day;if(follow)select(day);else draw()}
 if(minute!==day+t){minute=day+t;draw()}
 let tomorrow=new Date(n);tomorrow.setDate(n.getDate()+1)
 for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if(+e.alarm>=0&&!e.done?.[d]&&offset+mins(e.start)-e.alarm===t&&!sent.has(k+d)){sent.add(k+d);notify(e.name+' · '+fmt(e.start))}
