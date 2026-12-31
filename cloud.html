@@ -35,21 +35,48 @@ dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{backgro
 #chart span{display:block;width:12px;height:44px;margin:9px auto;border-radius:8px}
 #timer{font-variant-numeric:tabular-nums;font-size:38px;margin:12px 0}
 #pom button,#pom select{font-size:14px;padding:10px}
-body:not(.ready)>main,body:not(.ready)>header{display:none}#pom select{width:auto;margin:0}#pom{margin-top:16px}#stats{margin-bottom:18px}</style>
+body:not(.ready)>main,body:not(.ready)>header{display:none}#pom select{width:auto;margin:0}#pom{margin-top:16px}#stats{margin-bottom:18px}#studio{width:min(1010px,96vw);padding:24px}#studio h2{font-size:26px;margin:6px 0 21px}.stBody{display:grid;grid-template-columns:1.24fr 1fr;gap:26px}#mock{width:100%;display:block;border-radius:14px;box-shadow:0 0 0 4px #102433}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#prefs label{font-weight:600;margin:0 0 10px;display:block}#prefs input[type=checkbox]{display:inline-block;vertical-align:middle;width:18px;height:18px;margin:0 7px 0 0;accent-color:#08796e}#prefs select,#prefs input{font-weight:400;padding:9px;min-width:0}#health,.msg,#rituals{padding:16px;background:var(--soft);border-radius:16px;margin:14px 0;line-height:1.45}.msg .row{margin-top:10px;flex-wrap:wrap}.msg select{flex:1;min-width:120px;margin:0}#openStudio,#apply{width:100%;font-weight:bold}#openStudio{margin:16px 0 0}#rituals button{font-size:14px;margin-top:6px;padding:8px 12px}#rituals button[aria-pressed=true]{background:#08796e;color:white}#rituals .row{gap:6px;flex-wrap:wrap}#rituals .sub{display:block;margin-top:7px}#health{font-size:14px}#health:empty{display:none}
+@media(max-width:760px){.stBody{grid-template-columns:1fr}#studio{padding:17px}.fields{gap:6px}#prefs select{padding:8px 2px;font-size:14px}}
+</style>
 <header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Private</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
 <main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
-<section id="pom"><div class="row"><b>Focus</b><i></i><select id="length" aria-label="Session minutes"><option value="25">25 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="50">50 min</option></select></div><div id="timer">25:00</div><button class="primary" id="startFocus">Start</button> <button id="resetFocus">Reset</button><div class="sub" id="focusNote" style="margin-top:12px;line-height:1.5"></div></section><section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
+<button title="Requires build 111 or later" id="openStudio" class="primary">Display studio　↗</button><section id="pom"><div class="row"><b>Focus</b><i></i><select id="length" aria-label="Session minutes"><option value="25">25 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="50">50 min</option></select></div><div id="timer">25:00</div><button class="primary" id="startFocus">Start</button> <button id="resetFocus">Reset</button><div class="sub" id="focusNote" style="margin-top:12px;line-height:1.5"></div></section><section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
 <p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><button id="googleInfo" style="width:100%">Google Calendar · Setup</button></aside>
 <dialog id="calendarHelp"><h2>Google Calendar</h2><p>One-way import from your primary calendar. Edit imported events in Google Calendar. Manual events stay in QuarterTurn.</p><p id="importCount"></p><label>Firebase UID for your private sync script<input readonly id="ownerUid" onclick="this.select()"></label><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div>
 <section id="highlights"><div class="row"><h2>Highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
-<section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div></section><section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
-<dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option><option value="biweekly">Every 2 weeks</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
+<section id="rituals"><b>Daily habits</b><div class="row" id="habitList"></div><small class="sub" id="habitInfo">Tap to tick off today. Numbers show your streak in days.</small></section><section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div><p class="sub" id="hours"></p></section><section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
+<dialog id="studio" aria-labelledby="stTitle">
+<div class="row"><div><small>QUARTERTURN　/　V3</small><h2 id="stTitle">Display studio</h2></div><i></i><button id="stClose">Close</button></div>
+<div class="stBody"><div><canvas id="mock" width="800" height="480"></canvas><p class="sub">Sample preview · Applies to all paired screens on build 111+. Classic uses its original layout.</p>
+<div id="health" aria-live="polite"></div>
+<section class="msg"><b>Personal message</b><p class="sub">Show a note on your paired displays. A new note replaces the last one. Quiet hours hold unexpired notes.</p>
+<input id="noteText" placeholder="Remember your lunch" aria-label="Message" maxlength="56">
+<div class="row"><select id="ttl" aria-label="Expires after"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="120">2 hours</option><option value="720">12 hours</option></select><button id="pushNote">Send</button><button id="clearNote">Clear</button></div><p role="status" id="sentNote"></p></section>
+</div><form id="prefs">
+<div class="fields">
+<label>Clock face<select id="face"><option value="0">Digital</option><option value="1">Analogue</option><option value="2">Flip</option><option value="3">Classic</option></select></label>
+<label>Theme<select id="themeChoice"><option value="0">Auto</option><option value="1">Light</option><option value="2">Dark</option></select></label>
+<label>Sky<select id="skyChoice"><option value="0">Sydney daylight</option><option value="1">Morning</option><option value="2">Day</option><option value="3">Sunset</option><option value="4">Night</option></select></label>
+<label>Right widget<select id="widget"><option value="0">Sunrise / sunset</option><option value="1">Daily progress</option><option value="2">Habits</option><option value="3">Work countdown</option></select></label>
+<label>Work ends<input type="time" id="finish" required value="17:00"></label>
+<label>Home after<select id="idle"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option><option value="0">Stay on page</option></select></label>
+</div>
+<label><input type="checkbox" id="motion" checked> Animate Harbour</label>
+<label><input type="checkbox" id="reverse"> Swap bottom widgets</label>
+<label><input type="checkbox" id="deep"> Hide interruptions during Focus</label>
+<label><input type="checkbox" id="alerts" checked> Show event reminders</label>
+<label><input type="checkbox" id="bedside"> Bedside mode and quiet hours</label>
+<div class="fields"><label>Weeknight sleep<input type="time" required id="bed" value="22:30"></label><label>Weekday wake<input type="time" required id="wake" value="07:00"></label>
+<label>Fri / Sat sleep<input type="time" required id="lateBed" value="23:00"></label><label>Weekend wake<input type="time" required id="lateWake" value="08:30"></label></div>
+<button class="primary" id="apply">Apply to display</button><p role="status" id="applied"></p>
+</form></div></dialog>
+<dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option><option value="biweekly">Every 2 weeks</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
 <dialog id="devices"><form id="pairForm"><div class="row"><h2>Pair a display</h2><i></i><button type="button" id="closeDevices">Close</button></div>
-<p>Open Weather → Schedule on your ESP32. Enter the device ID exactly as shown, including capital letters.</p>
+<p>Open Planner on your ESP32. Enter the device ID exactly as shown, including capital letters.</p>
 <label>Display ID<input id="deviceId" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" style="font:15px monospace"></label>
-<p class="sub">Pair only your own display. It gets read-only access to all schedule events. Removing it stops future reads.</p>
+<p class="sub">Pair only your own display. It can read planner data, report status and mark occurrences complete. Removing it stops future access.</p>
 <button class="primary" id="pair">Pair display</button><p role="status" id="pairStatus"></p></form><b>Paired displays</b><div id="paired"></div></dialog>
 <dialog id="auth"><form id="login"><p class="eyebrow">QUARTERTURN</p><h2>Your daily planner</h2><p>Sign in with the project owner’s Google account to sync your schedule across devices.</p><button class="primary" id="signin" disabled>Continue with Google</button><p id="error" role="alert"></p></form></dialog><div id="notice" role="status"></div>
 <script>
@@ -105,7 +132,7 @@ function drawHighlights(){
  }
  box.scrollTop=prev
 }
-function draw(){week();
+function draw(){week();habits();
  const n=now(),time=n.getHours()*60+n.getMinutes(),d=date(selected),y=month.getFullYear(),m=month.getMonth()
  $('clock').textContent=fmt(pad(n.getHours())+':'+pad(n.getMinutes()))
  $('monthName').textContent=month.toLocaleString('en-AU',{month:'long',year:'numeric'})
@@ -177,16 +204,169 @@ if(minute!==day+t){minute=day+t;draw()}
 let tomorrow=new Date(n);tomorrow.setDate(n.getDate()+1)
 for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if(+e.alarm>=0&&!e.done?.[d]&&offset+mins(e.start)-e.alarm===t&&!sent.has(k+d)){sent.add(k+d);notify(e.name+' · '+fmt(e.start))}
 },3000)
+let meta={},paired=[],initialized=false,customizing=false
+const prefNames=['face','themeChoice','skyChoice','widget','idle','finish','bed','wake','lateBed','lateWake','motion','reverse','deep','alerts','bedside']
+function config(){
+ return Object.fromEntries(prefNames.map(id=>{let x=$(id);return [id,x.type==='checkbox'?+x.checked:x.type==='time'?x.value:+x.value]}))
+}
+function preview(){
+ const v=config(),canvas=$('mock'),g=canvas.getContext('2d')
+ const h=now().getHours()
+ let phase=v.skyChoice?v.skyChoice-1:v.themeChoice===2?3:v.themeChoice===1?1:h<6||h>=21?3:h<9?0:h<19?1:2,face=v.face,scene=0,ink
+function box(x,y,a,b,r,color){g.beginPath();g.roundRect(x,y,a,b,r);g.fillStyle=color;g.fill()}
+function text(s,x,y,size,color=ink,align='center',bold=true){g.font=(bold?'bold ':'')+size+'px Inter,Arial,sans-serif';g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
+function arc(x,y,r,z,a,color){g.beginPath();g.arc(x,y,r,-Math.PI/2,Math.PI*(2*a-.5));g.lineWidth=z;g.strokeStyle=color;g.stroke()}
+
+function draw(){
+let p=phase,[sky,haze,sun,land,sea,base]=[
+['#91c9dc','#ffe1bd','#fff8d9','#37576a','#8ab6c0','#123342'],
+['#5496be','#c9e8e8','#fff6d8','#214b64','#4f96aa','#102f40'],
+['#494474','#ffa475','#ffe0a3','#302840','#ba6771','#1a182a'],
+['#050910','#172036','#dad9cc','#080d18','#122035','#050910']][p]
+ink=p<2?'#102d40':p===2?'#fff6e7':'#d69a63'
+let w=p===3?'#b38766':'#fff9ed',soft=p===3?'#967358':'#b5cbd2',t=[8,10,7,11][p],m=[20,35,48,16][p]
+function grad(y,end,a,b){let q=g.createLinearGradient(0,y,0,end);q.addColorStop(0,a);q.addColorStop(1,b);return q}
+function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
+function line(x,y,u,v,c,z=1){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.strokeStyle=c;g.lineWidth=z;g.stroke()}
+function txt(s,x,y,z,c=ink,a='left',bold=false){text(s,x,y,z,c,a,bold)}
+function path(s,c){g.fillStyle=c;g.fill(new Path2D(s))}
+box(0,0,800,480,0,grad(0,289,sky,haze))
+let sx=[499,513,500,566][p],sy=[213,110,241,125][p]
+let glow=g.createRadialGradient(sx,sy,10,sx,sy,147);glow.addColorStop(0,sun+(p===3?'22':'95'));glow.addColorStop(1,sun+'00');box(0,0,800,310,0,glow)
+dot(sx,sy,p===3?21:38,sun);if(p===3)dot(sx+9,sy-7,20,'#101a2b')
+let seed=41,R=()=>((seed=seed*16807%2147483647)/2147483647)
+if(p===3)for(let i=0;i<104;i++)dot(R()*800,R()*220,R(), '#fff8e5aa')
+for(let k=0;k<2;k++){
+ g.globalAlpha=.18+k*.18
+ for(let x=0;x<800;){let b=8+R()*22,y=280-R()*(x>280&&x<445?75:29)+16*k;box(x,y,b,310-y,0,land);x+=b+1}
+}
+g.globalAlpha=1
+box(372,210,3,70,0,land);box(366,209,15,7,2,land);line(373,212,373,186,land,1.7)
+for(let k=0;k<2;k++){
+ let yy=x=>244-(92-k*15)*(1-((x-671)/141)**2)
+ for(let x=530;x<812;x+=6){line(x,yy(x),x+6,yy(x+6),land,3);if(!k){line(x,yy(x),x+6,244-77*(1-((x+6-671)/141)**2),land);if(x%12===2)line(x,yy(x),x,249,land)}}
+}
+box(443,248,357,6,0,land)
+for(let x of [465,502,520,784])box(x,250,6,52,0,land)
+path('M509 298 L512 215 L533 215 L537 298Z',land);box(511,211,23,6,0,land)
+for(let i=0;i<3;i++)box(516+i*6,222,2,9,0,haze)
+path('M0 295 Q49 282 100 292 L311 288 Q405 274 449 291 L800 292 L800 312 L0 312Z',land)
+for(let [x,y,z] of [[54,240,64],[109,214,76],[184,233,56],[254,256,39]]){
+ path('M'+x+' '+y+' Q'+(x+z)+' '+(y+5)+' '+(x+z)+' 286 L'+(x+z*.5)+' 286Z',p===3?'#454658':'#fff3dc')
+ path('M'+(x+z*.5)+' 286 Q'+(x+z*.61)+' '+(y+29)+' '+(x+z*1.15)+' '+(y+14)+' L'+(x+z)+' 286Z',p===3?'#242c3d':'#b7b0ab')
+}
+box(61,284,238,6,1,land);box(49,290,266,6,0,land)
+box(0,300,800,180,0,grad(300,382,sea,base))
+for(let i=0;i<450;i++){let x=R()*800,y=301+R()*65;line(x,y,x+R()*38,y,Math.abs(x-sx)<R()*57?sun+'80':i%2?land+'55':sun+'25')}
+if(p>1)for(let i=0;i<70;i++)dot(R()*800,291+R()*7,1,'#ffc487')
+txt('S Y D N E Y',34,37,17,ink,'left',true);txt(scene===1?'Fri, 1 January':'Mon, 4 January',188,37,18)
+txt(['21°   Partly cloudy','26°   Clear','23°   Clear','19°   Clear'][p],706,37,19,ink,'right',true)
+for(let i=0;i<3;i++)dot(740+10*i,37,2.6,ink)
+let ap=p<2?'AM':'PM'
+if(face===0){txt(t+':'+m,27,134,126,ink,'left',true);txt(ap,44+g.measureText(t+':'+m).width,165,23,ink,'left',true)}
+if(face===1){
+ for(let i=0;i<60;i++){let a=i*Math.PI/30;dot(153+78*Math.sin(a),140-78*Math.cos(a),i%5?.9:3,ink)}
+ for(let [v,r,b] of [[t*5+m/12,40,7],[m,65,4]])line(153,140,153+r*Math.sin(v*Math.PI/30),140-r*Math.cos(v*Math.PI/30),ink,b)
+ dot(153,140,5,sun);txt(ap,253,139,22,ink,'left',true)
+}
+if(face===2){for(let i=0;i<2;i++){let x=32+155*i;box(x,76,146,115,13,base);txt(String(i?m:t).padStart(2,'0'),x+73,135,85,w,'center',true);line(x,134,x+146,134,base,2)}txt(ap,357,175,21,ink,'left',true)}
+txt(['UP NEXT    /    8:30 AM','FOCUS    /    25 MIN','TOMORROW    /    8:30 AM','FIRST MEETING    /    TOMORROW'][p],34,390,16,soft,'left',true)
+txt(['Design meeting','Design block','Project review','8:30 am'][p],32,433,32,w,'left',true)
+line(472,383,472,451,soft+'55')
+txt(['SUNSET','NEXT BREAK','SUNSET','SUNRISE'][p],510,390,16,soft,'left',true)
+txt(['8:10 pm','11:00 am','In 22 min','5:50 am'][p],509,433,30,w)
+if(p!==1){arc(729,418,26,2,1,soft+'66');line(714,421,744,421,w,2);g.beginPath();g.arc(729,421,9,Math.PI,2*Math.PI);g.strokeStyle=w;g.stroke()}else{arc(729,418,26,5,1,soft+'55');arc(729,418,26,5,.6,w)}
+}
+
+ if(face===3){
+ box(0,0,800,480,0,phase===3?'#122839':'#edf5f2');box(23,24,350,240,18,'#005b58')
+ text('SYDNEY',198,74,22,'white');text('8:20',198,156,80,'white');text('21°   Cloudy',198,226,20,'white')
+ let c=phase===3?'white':'#133636'
+ text('Up next',160,340,25,c);text('Design meeting',170,391,28,c)
+ text('Highlights',567,84,34,c);text('02   Pay rent',560,180,25,c);text('09   Birthday',560,252,25,c)
+ return
+ }
+ draw()
+ if(v.widget){
+ box(478,373,322,107,0,['#123342','#102f40','#1a182a','#050910'][phase])
+ text(['','DAILY PROGRESS','HABITS','WORK ENDS'][v.widget],512,391,16,'#dceaea','left')
+ text(['','2 of 5','1 of 3',fmt(v.finish||'17:00')][v.widget],512,434,28,'#fff','left')
+ }
+ if(v.reverse){
+ const a=g.getImageData(0,370,472,110),b=g.getImageData(472,370,328,110)
+ g.putImageData(b,0,370);g.putImageData(a,328,370)
+ }
+}
+function status(){
+ $('health').replaceChildren()
+ if(!paired.length)$('health').textContent='No paired displays. Open Displays to pair one.'
+ for(const id of paired){
+ const d=meta._qtPresence?.[id],el=document.createElement('div')
+ const online=d&&Math.abs(Date.now()+clockDelta-d.seen)<150000
+ el.textContent='Display …'+id.slice(-5)+'  ·  '+(!d?'Waiting for V3 check-in':(online?'Online':'Offline')+'  ·  Build '+d.build+'  ·  '+(meta._qtStudio?.at===d.applied?'Settings received':'Awaiting settings'))
+ $('health').append(el)
+ }
+}
+function hydrate(){
+ const v=meta._qtStudio
+ if(v&&!customizing)for(const id of prefNames){
+ const x=$(id);if(v[id]!=null){if(x.type==='checkbox')x.checked=!!v[id];else x.value=v[id]}
+ }
+ initialized=true;status();habits()
+ if($('studio').open)preview()
+}
+$('openStudio').onclick=()=>{customizing=false;hydrate();$('studio').showModal();preview()}
+$('stClose').onclick=()=>$('studio').close()
+$('prefs').oninput=()=>{customizing=true;preview();$('applied').textContent='Unsaved changes'}
+async function writeStudio(path,value,target){
+ if(!connected||!ref){$(target).textContent='Reconnect before saving.';return false}
+ try{await ref.child(path).set(value);return true}catch{$(target).textContent='Unable to save. Check the connection and try again.';return false}
+}
+$('prefs').onsubmit=async e=>{
+ e.preventDefault();let v=config()
+ if(v.bedside&&([v.bed,v.lateBed].some(t=>t<'12:00')||[v.wake,v.lateWake].some(t=>t>='12:00'))){$('applied').textContent='Use evening bedtimes and morning wake times.';return}
+ $('apply').disabled=true
+ if(await writeStudio('_qtStudio',{...v,at:firebase.database.ServerValue.TIMESTAMP},'applied')){
+ customizing=false;$('applied').textContent='Saved. Allow about a minute for online displays to check in.'
+ }
+ $('apply').disabled=false
+}
+$('pushNote').onclick=async()=>{
+ let message=$('noteText').value.trim()
+ if(!/^[ -}]{1,56}$/.test(message)){$('sentNote').textContent='Use 1–56 plain English characters without emoji.';return}
+ if(await writeStudio('_qtMessage',{text:message,ttl:+$('ttl').value,at:firebase.database.ServerValue.TIMESTAMP},'sentNote')){
+ $('sentNote').textContent='Saved for your paired screens.';$('noteText').value=''
+ }
+}
+$('clearNote').onclick=async()=>{if(await writeStudio('_qtMessage',null,'sentNote'))$('sentNote').textContent='Message cleared.'}
+function habits(){
+ const root=$('habitList');root.replaceChildren()
+ for(let [k,label] of ['Move','Read','Hydrate'].entries()){
+ const b=document.createElement('button'),done=!!meta._qtHabits?.[today]?.[k]
+ let streak=0,d=date(today);if(!done)d.setDate(d.getDate()-1)
+ while(streak<31&&meta._qtHabits?.[iso(d)]?.[k]){streak++;d.setDate(d.getDate()-1)}
+ b.textContent=(done?'✓ ':'')+label+' · '+streak+(streak===31?'+':'')+'d'
+ b.setAttribute('aria-pressed',String(done))
+ b.onclick=()=>writeStudio('_qtHabits/'+today+'/'+k,done?null:true,'habitInfo')
+ root.append(b)
+ }
+}
+setInterval(()=>{if(initialized&&$('studio').open)status()},15000)
+
 function week(){
  let start=date(selected);start.setDate(start.getDate()-(start.getDay()+6)%7)
- let total=0,done=0;$('chart').replaceChildren()
+ let total=0,done=0,work=0;$('chart').replaceChildren()
  for(let j=0;j<7;j++){
  const d=iso(start),list=rows(d),n=list.length,k=list.filter(([,e])=>e.done?.[d]).length
  total+=n;done+=k
+ work+=Number(meta._qtFocus?.history?.[d]||0)
+ const f=meta._qtFocus
+ if(f?.day===d&&f.minutes>=25&&['start','resume'].includes(f.action))work+=Math.min(f.seconds,Math.max(0,Math.floor((Date.now()+clockDelta-f.at)/1000)))
  let b=document.createElement('button');b.className=d===selected?'current':''
  b.innerHTML=['Mo','Tu','We','Th','Fr','Sa','Su'][j]+' '+start.getDate()+'<span style="background:linear-gradient(to top,var(--accent) '+(n?100*k/n:0)+'%,var(--line) 0)"></span>'+k+'/'+n
  b.onclick=()=>select(d);$('chart').append(b);start.setDate(start.getDate()+1)
  }
+ $('hours').textContent='Web Focus this week · '+Math.floor(work/3600)+' h '+Math.floor(work/60%60)+' min'
  $('weekTotal').textContent=done+' of '+total+' complete'
 }
 let focusState=null,clockDelta=0,pairedCount=0,posting=false,focusLoaded=false
@@ -215,7 +395,13 @@ async function sendFocus(action){
  const seconds=['start','reset'].includes(action)?minutes*60:secondsLeft()
  posting=true;displayFocus()
  try{
- await ref.child('_qtFocus').set({action,seconds,minutes,at:firebase.database.ServerValue.TIMESTAMP})
+ const prev=meta._qtFocus,history={...(prev?.history||{})}
+ if(prev?.day&&prev.minutes>=25&&['start','resume'].includes(prev.action)){
+ const spent=Math.min(prev.seconds,Math.max(0,Math.floor((Date.now()+clockDelta-prev.at)/1000)))
+ history[prev.day]=(history[prev.day]||0)+spent
+ }
+ for(let key of Object.keys(history).sort().reverse().slice(56))delete history[key]
+ await ref.child('_qtFocus').set({action,seconds,minutes,day:today,history,at:firebase.database.ServerValue.TIMESTAMP})
  notify(action==='start'?minutes+' min timer started':action==='resume'?'Timer resumed':action==='pause'?'Timer paused':'Timer reset')
  }catch{notify('Timer sync failed. Check your Firebase access.')}
  finally{posting=false;displayFocus()}
@@ -253,7 +439,7 @@ async function cloud(){
  catch{message('Pairing failed. Check the account and connection.')}
  finally{$('pair').disabled=false}
  }
- devices.on('value',s=>{pairedCount=s.numChildren();
+ devices.on('value',s=>{pairedCount=s.numChildren();paired=Object.keys(s.val()||{});status();
  const box=$('paired');box.replaceChildren()
  if(!s.exists())box.textContent='No displays paired.'
  s.forEach(child=>{
@@ -267,7 +453,10 @@ async function cloud(){
  p.append(b);box.append(p)
  })
  },()=>message('Unable to read paired displays.'))
- ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};readFocus(events._qtFocus);delete events._qtFocus;draw()},async()=>{events={};draw();await firebase.auth().signOut();$('error').textContent='This account cannot access the schedule. Choose the owner account.'})})
+ ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};let old=meta;meta={}
+ for(let key of Object.keys(events))if(key.startsWith('_qt')){meta[key]=events[key];delete events[key]}
+ if(!focusLoaded||old._qtFocus?.at!==meta._qtFocus?.at)readFocus(meta._qtFocus)
+ hydrate();draw()},async()=>{events={};draw();await firebase.auth().signOut();$('error').textContent='This account cannot access the schedule. Choose the owner account.'})})
 }
 draw();cloud().catch(()=>$('error').textContent='Cannot connect to Firebase. Check config.js and internet access.')
 </script></html>
