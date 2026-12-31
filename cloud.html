@@ -235,6 +235,8 @@ function preview(){
  const token=++renderToken,local=now(),hhmm=pad(local.getHours())+':'+pad(local.getMinutes())
  $('rotation').hidden=v.scenery!==5
  $('rent4').hidden=v.widget!==4
+ for(const id of ['rentPaid','rentCost'])$(id).disabled=v.widget!==4
+ for(const id of sceneKeys)$(id).disabled=v.scenery!==5
  const due=rentAfter(v.rentPaid,1)
  $('rentSummary').textContent=due?'Next payment on '+due:'Enter the last day covered by your payment.'
  let art=v.scenery
@@ -336,20 +338,21 @@ function status(){
  const d=meta._qtPresence?.[id],el=document.createElement('div')
  const online=d&&Math.abs(Date.now()+clockDelta-d.seen)<150000
  el.textContent='Display …'+id.slice(-5)+'  ·  '+(!d?'Waiting for V3 check-in':(online?'Online':'Offline')+'  ·  Build '+d.build+'  ·  '+(meta._qtStudio?.at===d.applied?'Settings received':'Awaiting settings'))
+ if(customizing)el.textContent+=' · Changes not sent yet'
  $('health').append(el)
  }
 }
 function hydrate(){
  const v=meta._qtStudio
  if(v&&!customizing)for(const id of prefNames){
- const x=$(id);if(v[id]!=null){if(x.type==='checkbox')x.checked=!!v[id];else x.value=v[id]}
+ const x=$(id);if(v[id]!=null){if(x.type==='checkbox')x.checked=!!v[id];else x.value=id==='rentCost'&&v[id]===0?'':v[id]}
  }
  initialized=true;status();habits()
  if($('studio').open)preview()
 }
 $('openStudio').onclick=()=>{customizing=false;hydrate();$('studio').showModal();preview()}
 $('stClose').onclick=()=>$('studio').close()
-$('prefs').oninput=()=>{customizing=true;preview();$('applied').textContent='Unsaved changes'}
+$('prefs').oninput=()=>{customizing=true;status();preview();$('applied').textContent='Unsaved changes'}
 async function writeStudio(path,value,target){
  if(!connected||!ref){$(target).textContent='Reconnect before saving.';return false}
  try{await ref.child(path).set(value);return true}catch{$(target).textContent='Unable to save. Check the connection and try again.';return false}
