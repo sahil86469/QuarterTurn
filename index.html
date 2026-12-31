@@ -32,26 +32,45 @@ dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{backgro
 .grid .sel.has:after{background:white}
 @media(max-width:600px){#highlights{padding:12px 10px 4px}#highlights h2{font-size:16px}.rank{font-size:12px;padding:9px 2px;max-width:93px}.jump{gap:6px}.task{flex-wrap:wrap}.task .edit{flex-basis:54%}.task .live{order:5;margin-left:auto}.jump small{font-size:12px}}
 </style>
-<header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Private</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
+<style>
+body.locked>header,body.locked>main,body.locked>#notice{display:none}
+#gate{min-height:100dvh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 30% 10%,#235960,#081b29 78%)}
+#gate[hidden]{display:none}
+#gate form{width:min(100%,412px);border-radius:26px;padding:30px;background:var(--card);box-shadow:0 32px 92px #0004}
+#gate svg{width:100%;height:135px;display:block;background:linear-gradient(#124250,#20766e);border-radius:16px;margin:18px auto}
+#gate h1{font-size:28px;margin:16px 0 6px}#gate p{line-height:1.55;color:var(--mut);margin:8px 0 18px}
+#gate input,#gate button{width:100%;margin-top:9px}#gate input{cursor:text}#gate a,#gate label{color:var(--accent);font-size:14px}
+#gate .links{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+#gate #err{color:#ca634d;font-size:14px}#gate [hidden]{display:none!important}
+#stats,#pom{padding:18px;margin:16px 0}#chart{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:16px}#chart button{padding:9px 1px;font-size:13px}#chart .current{border-color:var(--accent);background:var(--soft)}
+#chart span{display:block;width:12px;height:44px;margin:9px auto;border-radius:8px}
+#timer{font-variant-numeric:tabular-nums;font-size:38px;margin:12px 0}
+#pom button,#pom select{font-size:14px;padding:10px}
+#account{display:flex;gap:5px;align-items:center}#account button{padding:9px;font-size:13px}
+@media(max-width:620px){nav{padding:0 9px;gap:5px}nav strong{font-size:16px}nav svg{width:24px}#mode{padding:7px}#gate form{padding:22px}#gate svg{height:94px}}
+</style></head><body class="locked">
+<div id="gate"><form id="unlock">
+<strong>QuarterTurn</strong> <small> &nbsp; / &nbsp; LOCAL PLANNER</small>
+<svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg>
+<h1 id="welcome">Create a local password</h1>
+<p id="details">Start a separate planner on this browser. No email needed. Keep your password safe. It cannot be reset.</p>
+<label>Password<input type="password" id="pass" required minlength="10" maxlength="256" autocomplete="new-password" placeholder="At least 10 characters"></label>
+<label id="again">Confirm password<input type="password" id="confirmPass" autocomplete="new-password" required></label>
+<button id="enter" class="primary">Create planner</button>
+<p id="err" role="alert"></p>
+<div class="links"><label id="restoreLabel" style="cursor:pointer">Restore backup<input type="file" id="restore" accept=".json" hidden></label><a href="cloud.html">Existing cloud planner ↗</a></div>
+</form></div>
+
+<header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account"><button id="backup">Backup</button><button id="lockBtn">Lock</button></span><button id="mode" aria-label="Change theme">☾</button></nav></header>
 <main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
 <section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
-<p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><button id="googleInfo" style="width:100%">Google Calendar · Setup</button></aside>
-<dialog id="calendarHelp"><h2>Google Calendar</h2><p>One-way import from your primary calendar. Edit imported events in Google Calendar. Manual events stay in QuarterTurn.</p><p id="importCount"></p><label>Firebase UID for your private sync script<input readonly id="ownerUid" onclick="this.select()"></label><button onclick="this.closest('dialog').close()">Close</button></dialog>
-<article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div>
+<p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><section id="pom"><div class="row"><b>Focus</b><i></i><select id="length" aria-label="Session minutes"><option value="25">25 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="50">50 min</option></select></div><div id="timer">25:00</div><button class="primary" id="startFocus">Start</button> <button id="resetFocus">Reset</button></section><p class="sub">Local only · No ESP32 sync. Locks after 15 idle minutes outside a running session. Download a backup before clearing browser data. Restore in a fresh browser profile with the same password.</p></aside>
+<article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div><section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div></section>
 <section id="highlights"><div class="row"><h2>Highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
 <section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
 <dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option><option value="biweekly">Every 2 weeks</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
-<dialog id="devices"><form id="pairForm"><div class="row"><h2>Pair a display</h2><i></i><button type="button" id="closeDevices">Close</button></div>
-<p>Open Weather → Schedule on your ESP32. Enter the device ID exactly as shown, including capital letters.</p>
-<label>Display ID<input id="deviceId" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" style="font:15px monospace"></label>
-<p class="sub">Pair only your own display. It gets read-only access to all schedule events. Removing it stops future reads.</p>
-<button class="primary" id="pair">Pair display</button><p role="status" id="pairStatus"></p></form><b>Paired displays</b><div id="paired"></div></dialog>
-<dialog id="auth"><form id="login"><p class="eyebrow">QUARTERTURN</p><h2>Your daily planner</h2><p>Sign in with the project owner’s Google account to sync your schedule across devices.</p><button class="primary" id="signin" disabled>Continue with Google</button><p id="error" role="alert"></p></form></dialog><div id="notice" role="status"></div>
-<script>
-window.firebaseConfig={apiKey:"AIzaSyD4BMplSs0qdA5GqJQGcAYznT-ppf5Lxzo",authDomain:"quarterturn-322a6.firebaseapp.com",databaseURL:"https://quarterturn-322a6-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"quarterturn-322a6",appId:"1:685098201551:web:842bd903b9062aafb6e2ba"}
-</script>
-<script>
+<div id="notice" role="status"></div><script>
 const $=id=>document.getElementById(id),cats={Work:'#168979',Study:'#7771ce',Fitness:'#e39038',Personal:'#dd7281',Projects:'#338acf'}
 const now=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Australia/Sydney'})),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),pad=n=>String(n).padStart(2,'0'),date=s=>new Date(s+'T12:00:00'),fmt=t=>((+t.slice(0,2)%12)||12)+t.slice(2)+(+t.slice(0,2)>=12?' PM':' AM'),mins=t=>+t.slice(0,2)*60 + +t.slice(3)
 let today=iso(now()),selected=today,month=date(today),events={},editing,ref,connected=false
@@ -101,7 +120,7 @@ function drawHighlights(){
  }
  box.scrollTop=prev
 }
-function draw(){
+function draw(){week()
  const n=now(),time=n.getHours()*60+n.getMinutes(),d=date(selected),y=month.getFullYear(),m=month.getMonth()
  $('clock').textContent=fmt(pad(n.getHours())+':'+pad(n.getMinutes()))
  $('monthName').textContent=month.toLocaleString('en-AU',{month:'long',year:'numeric'})
@@ -129,17 +148,14 @@ function draw(){
  div.children[1].onclick=()=>edit(k);$('list').append(div)
  }
  $('clear').hidden=!Object.values(events).some(e=>e.sample)
- $('hint').textContent=window.firebaseConfig?'Changes sync to your private Firebase account.':$('clear').hidden?'Saved in this browser on this device.':'Sample schedule · Saved in this browser only.'
+ $('hint').textContent='Encrypted in this browser · Reminders work while this page is open and unlocked.'
 }
 function notify(s){$('notice').textContent=s;clearTimeout(window.toast);window.toast=setTimeout(()=>$('notice').textContent='',12000)}
-async function save(path,value){
- if(window.firebaseConfig){
- if(!connected||!ref){notify('Offline. Reconnect before saving.');return false}
- try{await ref.child(path).set(value);return true}catch{notify('Save failed. Check your database rules.');return false}}
+async function save(path,value){if(!secret||busy)return false;
  let [key,sub,day]=path.split('/'),copy=JSON.parse(JSON.stringify(events))
  if(sub==='priority')copy[key].priority=value;else if(sub){copy[key].done??={};copy[key].done[day]=value}
  else if(value===null)delete copy[key];else copy[key]=value
- try{localStorage.setItem('quarter-v1',JSON.stringify(copy))}catch{notify('Browser storage unavailable');return false}
+ busy=true;try{await persist(copy)}catch{notify('Not saved. Check browser storage or reopen the planner.');return false}finally{busy=false}
  events=copy;draw();return true
 }
 $('category').innerHTML=Object.keys(cats).map(c=>'<option>'+c+'</option>').join('')
@@ -165,62 +181,93 @@ $('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('editor').close()
 $('today').onclick=()=>select(today)
 for(let [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>select(iso(new Date(month.getFullYear(),month.getMonth()+delta,1)))
 function theme(dark){document.body.classList.toggle('dark',dark);$('mode').textContent=dark?'☀':'☾';localStorage.setItem('qt-dark',dark)}
-$('mode').onclick=()=>theme(!document.body.classList.contains('dark'));theme(localStorage.getItem('qt-dark')==='true')
+$('mode').onclick=()=>theme(!document.body.classList.contains('dark'))
 let sent=new Set(),minute=''
-setInterval(()=>{let n=now(),day=iso(n),t=n.getHours()*60+n.getMinutes()
+setInterval(()=>{if(!secret||busy)return;let n=now(),day=iso(n),t=n.getHours()*60+n.getMinutes()
 if(day!==today){let follow=selected===today;today=day;if(follow)select(day);else draw()}
 if(minute!==day+t){minute=day+t;draw()}
 let tomorrow=new Date(n);tomorrow.setDate(n.getDate()+1)
 for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if(+e.alarm>=0&&!e.done?.[d]&&offset+mins(e.start)-e.alarm===t&&!sent.has(k+d)){sent.add(k+d);notify(e.name+' · '+fmt(e.start))}
 },3000)
-async function cloud(){
- $('auth').showModal();$('auth').oncancel=e=>e.preventDefault()
- for(let part of ['app','auth','database'])await new Promise((resolve,reject)=>{let el=document.createElement('script');el.onload=resolve;el.onerror=reject;el.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-'+part+'-compat.js';document.head.append(el)})
- firebase.initializeApp(window.firebaseConfig)
- $('signin').disabled=false
- $('login').onsubmit=async e=>{
- e.preventDefault();$('error').textContent=''
- try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}
- catch(err){$('error').textContent='Sign-in did not finish. '+err.code}
- }
- firebase.auth().onAuthStateChanged(user=>{if(!user){events={};ref=null;draw();$('account').textContent='Private';if(!$('auth').open)$('auth').showModal();return}
- $('auth').close();$('account').innerHTML='<button id="manage">Displays</button> <button id="logout">Sign out</button>';$('logout').onclick=async()=>{await firebase.auth().signOut();location.reload()}
- const db=firebase.database();db.ref('.info/connected').on('value',s=>{connected=s.val()===true;$('hint').textContent=connected?'Connected to Firebase':'Reconnecting…'})
- const devices=db.ref('devices')
- $('ownerUid').value=user.uid
- $('googleInfo').onclick=()=>{
- const count=Object.values(events).filter(e=>e.source==='google').length
- $('importCount').textContent=count+' imported entries in this planner. Background updates require the separate Google Apps Script.'
- $('calendarHelp').showModal()
- }
- $('manage').onclick=()=>$('devices').showModal()
- $('closeDevices').onclick=()=>$('devices').close()
- const message=s=>$('pairStatus').textContent=s
- $('pairForm').onsubmit=async e=>{
- e.preventDefault()
- const id=$('deviceId').value.trim()
- if(!/^[a-zA-Z0-9_-]{28}$/.test(id))return message('Enter all 28 characters of the display ID.')
- if(!connected)return message('Reconnect to Firebase first.')
- $('pair').disabled=true
- try{await devices.child(id).set(user.uid);$('deviceId').value='';message('Access granted. Check the display in about 30 seconds.')}
- catch{message('Pairing failed. Check the account and connection.')}
- finally{$('pair').disabled=false}
- }
- devices.on('value',s=>{
- const box=$('paired');box.replaceChildren()
- if(!s.exists())box.textContent='No displays paired.'
- s.forEach(child=>{
- let p=document.createElement('p'),b=document.createElement('button')
- p.style.overflowWrap='anywhere';p.textContent=child.key+' ';b.textContent='Remove'
- b.onclick=async()=>{
- if(!connected)return message('Reconnect to Firebase first.')
- if(confirm('Revoke access for '+child.key+'?')){
- try{await child.ref.remove();message('Access revoked.')}catch{message('Could not revoke access.')}
- }}
- p.append(b);box.append(p)
- })
- },()=>message('Unable to read paired displays.'))
- ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};draw()},async()=>{events={};draw();await firebase.auth().signOut();$('error').textContent='This account cannot access the schedule. Choose the owner account.'})})
+const vaultId='quarterturn.local.1',enc=new TextEncoder()
+let secret,salt,raw,restoreData,busy=false,lastInput=Date.now()
+function b64(v){return btoa(Array.from(new Uint8Array(v),n=>String.fromCharCode(n)).join(''))}
+function bytes(v){return Uint8Array.from(atob(v),c=>c.charCodeAt(0))}
+async function derive(p,s){
+ const material=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
 }
-draw();cloud().catch(()=>$('error').textContent='Cannot connect to Firebase. Check config.js and internet access.')
-</script></html>
+async function persist(data){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,enc.encode(JSON.stringify(data)))
+ const value=JSON.stringify({version:1,salt:b64(salt),iv:b64(iv),cipher:b64(ct)})
+ if(localStorage.getItem(vaultId)!==raw)throw Error('changed')
+ localStorage.setItem(vaultId,value);raw=value
+}
+function setupGate(){
+ raw=localStorage.getItem(vaultId)
+ if(raw||restoreData){
+ $('welcome').textContent=restoreData?'Unlock your backup':'Welcome back'
+ $('details').textContent=restoreData?'Enter the original password to restore this planner in this browser.':'Enter your local password to open this browser’s planner.'
+ $('again').hidden=true;$('confirmPass').required=false;$('enter').textContent=restoreData?'Restore planner':'Unlock planner'
+ $('pass').autocomplete='current-password';$('restoreLabel').hidden=!!raw
+ }
+}
+$('restore').onchange=async e=>{
+ try{const file=e.target.files[0];if(!file)return;if(file.size>5000000)throw Error()
+ const v=JSON.parse(await file.text());if(v.version!==1||!v.salt||!v.iv||!v.cipher)throw Error()
+ restoreData=v;setupGate();$('err').textContent=''
+ }catch{$('err').textContent='Choose a QuarterTurn backup file.'}
+}
+$('unlock').onsubmit=async e=>{
+ e.preventDefault();if(busy)return
+ const p=$('pass').value
+ if(!raw&&!restoreData&&p!==$('confirmPass').value){$('err').textContent='Passwords do not match.';return}
+ busy=true;$('enter').disabled=true
+ try{
+ const record=raw?JSON.parse(raw):restoreData
+ salt=record?bytes(record.salt):crypto.getRandomValues(new Uint8Array(16))
+ secret=await derive(p,salt)
+ if(record){
+ const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(record.iv)},secret,bytes(record.cipher))
+ events=JSON.parse(new TextDecoder().decode(clear))
+ if(!events||typeof events!=='object'||Array.isArray(events))throw Error()
+ for(const event of Object.values(events))if(typeof event.name!=='string'||!/^\d\d:\d\d$/.test(event.start)||!/^\d\d:\d\d$/.test(event.end))throw Error()
+ }
+ draw();if(!raw)await persist(events)
+ $('unlock').reset();$('gate').hidden=true;document.body.classList.remove('locked');lastInput=Date.now()
+ }catch{events={};secret=null;$('err').textContent=raw||restoreData?'Could not unlock. Check your password and backup.':'Cannot save. Allow browser storage and use HTTPS.'}
+ finally{busy=false;$('enter').disabled=false}
+}
+function lockPlanner(){document.body.classList.add('locked');secret=null;location.reload()}
+$('lockBtn').onclick=()=>{if(!busy)lockPlanner()}
+addEventListener('storage',e=>{if(e.key===vaultId||!e.key)lockPlanner()})
+for(const evt of ['pointerdown','keydown','wheel','touchstart'])addEventListener(evt,()=>lastInput=Date.now())
+addEventListener('pageshow',e=>{if(e.persisted)lockPlanner()})
+$('backup').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='QuarterTurn-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function week(){
+ let start=date(selected);start.setDate(start.getDate()-(start.getDay()+6)%7)
+ let total=0,done=0;$('chart').replaceChildren()
+ for(let j=0;j<7;j++){
+ const d=iso(start),list=rows(d),n=list.length,k=list.filter(([,e])=>e.done?.[d]).length
+ total+=n;done+=k
+ let b=document.createElement('button');b.className=d===selected?'current':''
+ b.innerHTML=['Mo','Tu','We','Th','Fr','Sa','Su'][j]+' '+start.getDate()+'<span style="background:linear-gradient(to top,var(--accent) '+(n?100*k/n:0)+'%,var(--line) 0)"></span>'+k+'/'+n
+ b.onclick=()=>select(d);$('chart').append(b);start.setDate(start.getDate()+1)
+ }
+ $('weekTotal').textContent=done+' of '+total+' complete'
+}
+let left=1500,end=0
+function tick(){
+ if(!secret)return
+ if(end){left=Math.max(0,Math.ceil((end-Date.now())/1000));if(!left){end=0;$('startFocus').textContent='Start';notify('Session complete')}}
+ $('timer').textContent=pad(Math.floor(left/60))+':'+pad(left%60)
+ if(!busy&&!end&&Date.now()-lastInput>900000)lockPlanner()
+}
+$('length').onchange=$('resetFocus').onclick=()=>{end=0;left=60*Number($('length').value);$('startFocus').textContent='Start';tick()}
+$('startFocus').onclick=()=>{if(end){end=0;$('startFocus').textContent='Resume'}else{if(!left)left=60*Number($('length').value);end=Date.now()+left*1000;$('startFocus').textContent='Pause'}tick()}
+setInterval(tick,500)
+try{setupGate();theme(localStorage.getItem('qt-dark')==='true')}catch{$('err').textContent='Enable browser storage to use the local planner.'}
+</script></body></html>
