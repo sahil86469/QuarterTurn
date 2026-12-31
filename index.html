@@ -1,35 +1,54 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuarterTurn · Sign in</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>QuarterTurn · Sign in</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;color:#143339;background:#e9f2ef;font:16px/1.55 system-ui;padding:24px}
-main{width:min(950px,100%);display:grid;grid-template-columns:1fr 1.13fr;background:white;box-shadow:0 26px 80px #153e3b20;border-radius:28px;overflow:hidden}
-aside{color:white;background:linear-gradient(153deg,#122f3a,#136663);display:flex;flex-direction:column;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:700;padding:36px}
-h1,h2{letter-spacing:-.045em;line-height:1.13;margin:0}h1{font-size:clamp(34px,4vw,48px);padding:36px 36px 0}h2{font-size:34px}section{padding:54px 40px;align-self:center}
-p{color:#52696c;margin:12px 0 26px}small{font-size:12px;letter-spacing:.14em;font-weight:bold;color:#087467;display:block;margin-bottom:14px}
-button,a{display:flex;justify-content:center;align-items:center;gap:10px;padding:15px;border:1px solid #cfdfda;border-radius:14px;background:#fff;text-decoration:none;font:600 15px system-ui;color:#18363b;cursor:pointer}
-button{background:#006e61;color:white;border:0}button:disabled{opacity:.6}button:hover,a:hover{box-shadow:0 0 0 4px #d1eee7}
-nav{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
-footer{font-size:14px;border-top:1px solid #dae6e3;margin-top:28px;padding-top:20px;color:#587074}footer b{color:#173b3d}
-#message{font-size:14px;margin-top:12px;color:#925129}
-@media(max-width:760px){body{padding:14px}main{max-width:490px;grid-template-columns:1fr}aside{position:relative;min-height:155px;overflow:hidden}aside>svg{position:absolute;right:-12px;bottom:0;width:68%}h1{display:none}.brand{padding:22px;z-index:1}section{padding:28px 22px}nav{grid-template-columns:1fr}h2{font-size:28px}}
-</style>
-<main><aside><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg> QuarterTurn</div><h1>Make time<br>for your day.</h1><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg></aside>
-<section><small>YOUR PLANNER</small><h2>Welcome back</h2><p>Choose how you’d like to plan your day.</p>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 24% 4%,#d1eae4,transparent 59%),#f2f4f1;font:16px/1.5 system-ui;color:#102f33;padding:28px}
+main{width:min(1024px,100%);display:grid;grid-template-columns:1fr 1.08fr;background:white;box-shadow:0 26px 85px #12413e1c;border-radius:30px;overflow:hidden;padding:10px}
+aside{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;background:linear-gradient(165deg,#0c2436,#134a54 58%,#43857a);color:white;min-height:558px;padding:38px}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:750;letter-spacing:-.8px}aside>svg{position:absolute;bottom:0;left:0;width:100%;z-index:-1}
+aside small{display:block;margin:74px 0 4px;color:#b2ebe0}time{font-weight:600;font-size:clamp(37px,5vw,63px);letter-spacing:-3px;line-height:1.2}
+section{align-self:center;padding:clamp(28px,5vw,66px)}small{letter-spacing:2px;color:#05776c;font-size:12px;font-weight:750}
+h1{font-size:clamp(32px,4vw,44px);letter-spacing:-2px;line-height:1.15;margin:12px 0}p,footer,#message{font-size:14px;color:#536871}nav{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin:30px 0 18px}
+button,a{font:600 15px system-ui;border-radius:14px;border:1px solid #d3e1dd;cursor:pointer;height:57px;display:flex;justify-content:center;align-items:center;gap:9px;text-decoration:none;color:inherit;background:white}
+button{background:#006d62;color:white;border:0}button:disabled{opacity:.6}a:hover,button:hover{filter:brightness(.94)}
+label{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:550}input{width:18px;height:18px;accent-color:#006d62;margin:0}
+#message{min-height:38px;margin-top:10px;color:#965234}footer{padding-top:20px;border-top:1px solid #e2eae7}footer a{display:inline;height:auto;border:0;text-decoration:underline;font-size:14px;color:#00756a}
+@media(max-width:770px){body{padding:14px}main{max-width:510px;grid-template-columns:1fr}aside{min-height:190px;padding:21px}aside small{margin-top:21px}aside>svg{width:63%;left:37%}time{font-size:32px;letter-spacing:-1px}.brand{font-size:19px}section{padding:28px 16px}nav{margin-top:20px}button,a{font-size:14px}#date{font-size:12px;max-width:45%}}
+</style><main><aside><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg> QuarterTurn</div><small>SYDNEY</small><time id="time"></time><div id="date"></div><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg></aside>
+<section><small>QUARTERTURN PLANNER</small><h1>Welcome back</h1><p>Use Google to sync your calendar, Highlights and Focus sessions with your clock.</p>
 <nav><button id="google" disabled><svg width="21" height="21" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="white"/><path fill="#4285f4" d="M20 12l-.1-1.3H12v3h4.5q-.3 1.6-1.7 2.4l2.6 2Q20 16 20 12"/><path fill="#34a853" d="M17.4 18.1A8.3 8.3 0 0 1 4.6 16l2.7-2.1q2.3 4.6 7.5 2.2Z"/><path fill="#fbbc05" d="M4.6 16a8.3 8.3 0 0 1 0-8l2.7 2.1q-.8 1.9 0 3.8Z"/><path fill="#ea4335" d="M4.6 8a8.3 8.3 0 0 1 13-2.1l-2.3 2.3q-5-3-8 1.9Z"/></svg>Google sign-in</button><a href="local.html">Local login</a></nav>
-<div id="message" role="status"></div><footer><b>Google</b> opens your synced Highlights, calendar and Focus timer on paired displays.<br><br><b>Local</b> unlocks a separate, encrypted planner in this browser. It stays on this device.</footer></section></main>
+<label><input type="checkbox" id="keep" checked>Keep me signed in on this browser</label>
+<div id="message" role="status">Checking your session…</div>
+<footer>Local login opens a separate encrypted planner on this device. It stays locked until you enter your passphrase.</footer></section></main>
 <script>
 window.firebaseConfig={apiKey:"AIzaSyD4BMplSs0qdA5GqJQGcAYznT-ppf5Lxzo",authDomain:"quarterturn-322a6.firebaseapp.com",databaseURL:"https://quarterturn-322a6-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"quarterturn-322a6",appId:"1:685098201551:web:842bd903b9062aafb6e2ba"}
 const google=document.getElementById('google'),msg=document.getElementById('message')
 async function init(){
  for(const part of ['app','auth'])await new Promise((resolve,reject)=>{const s=document.createElement('script');s.onload=resolve;s.onerror=reject;s.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-'+part+'-compat.js';document.head.append(s)})
  firebase.initializeApp(window.firebaseConfig)
- const auth=firebase.auth()
- auth.onAuthStateChanged(u=>{google.disabled=false;if(u)msg.textContent='Continue with your signed-in Google account.'})
+
+ const auth=firebase.auth(),keep=document.getElementById('keep')
+ try{keep.checked=localStorage.getItem('qt.keep')!=='no'}catch{}
+ let ready=false,opened=false
+ const go=()=>{if(!opened){opened=true;location.replace('cloud.html')}}
+ auth.onAuthStateChanged(user=>{
+ if(user){go();return}
+ ready=true;google.disabled=false;msg.textContent=''
+ })
+ keep.onchange=()=>{try{localStorage.setItem('qt.keep',keep.checked?'yes':'no')}catch{}}
  google.onclick=async()=>{
- google.disabled=true;msg.textContent='Opening your planner…'
- try{if(!auth.currentUser)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());location.assign('cloud.html')}
- catch{msg.textContent='Sign-in cancelled or blocked. Allow pop-ups and try again.';google.disabled=false}
+ if(!ready||opened)return
+ google.disabled=keep.disabled=true;msg.textContent='Opening your planner…'
+ try{
+ await auth.setPersistence(keep.checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)
+ if(!auth.currentUser)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+ go()
+ }catch(e){msg.textContent=e.code==='auth/popup-closed-by-user'?'Sign-in cancelled.':'Could not sign in. Check browser storage and allow pop-ups.';keep.disabled=google.disabled=false}
  }
 }
+function renderTime(){
+ const now=new Date(),zone={timeZone:'Australia/Sydney'}
+ document.getElementById('time').textContent=now.toLocaleTimeString('en-US',{...zone,hour:'numeric',minute:'2-digit'})
+ document.getElementById('date').textContent=now.toLocaleDateString('en-AU',{...zone,weekday:'long',day:'numeric',month:'long'})
+}
+renderTime();setInterval(renderTime,10000)
 init().catch(()=>msg.textContent='Google is unavailable. Check your connection or use Local login.')
 </script></html>
