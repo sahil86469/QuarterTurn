@@ -1,0 +1,70 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>QuarterTurn · Family Connect</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:5vh 16px;max-width:540px;min-height:100vh;background:radial-gradient(ellipse at top right,#ffe4cc,transparent 54%),#e8f4ef;color:#133734;font:16px/1.5 system-ui}main{padding:clamp(20px,5vw,36px);background:white;border-radius:28px;box-shadow:0 24px 60px #14342c14}header,aside,section{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-weight:800;margin:0 8px 22px}small,output,a{color:#08695d}h1{font:38px Georgia;letter-spacing:-1px;margin:10px 0 24px}aside{padding:18px;background:#eaf6f1;border-radius:18px;margin-bottom:18px}b{display:block;font-size:20px}button,input{border:1px solid #ccdfda;background:white;color:inherit;border-radius:13px;padding:12px;font:inherit}input{width:100%;margin:6px 0 15px}button{cursor:pointer;font-weight:650}button:disabled{opacity:.55}button.primary{background:#006b60;color:white;flex:1;width:100%}#heart{color:#be364c;background:#ffedef}output,p{display:block;font-size:14px;margin:15px 0 0;overflow-wrap:anywhere}p{color:#516965}article{border-top:1px solid #cee2dc;padding:16px 0;overflow-wrap:anywhere}article button{margin:10px 8px 0 0}[hidden]{display:none!important}
+</style>
+<header>◕ QuarterTurn<button id=logout hidden>Sign out</button></header>
+<main><small>FAMILY CONNECT</small><h1>A little hello from home.</h1>
+<aside><span>Hyderabad<b id=india></b></span><span>Sydney<b id=aus></b></span></aside>
+<button id=login class=primary hidden>Continue with Google</button>
+<form id=owner hidden><h2>Invite family</h2><p>Use the Google email they’ll sign in with. Copy their link and share it privately. They can send notes and see replies without seeing your planner.</p>
+<label>Display name<input id=nick placeholder=Mum maxlength=16 pattern="[A-Za-z0-9 ]{1,16}" required></label><label>Google email<input type=email id=mail required></label><button class=primary>Create private link</button><div id=list></div><a href="cloud.html">Back to planner</a></form>
+<form id=guest hidden><h2 id=greeting></h2><label>Note for the desk display<input id=note maxlength=36 placeholder="Have you eaten dinner?" required></label>
+<section><button class=primary id=post>Send to display ↗</button><button type=button id=heart aria-label="Send thinking of you">♥</button></section>
+<p>Use up to 36 English characters. The latest note replaces the previous one and expires after an hour.</p></form>
+<output role=status id=info>Connecting…</output></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+window.firebaseConfig={apiKey:"AIzaSyD4BMplSs0qdA5GqJQGcAYznT-ppf5Lxzo",authDomain:"quarterturn-322a6.firebaseapp.com",databaseURL:"https://quarterturn-322a6-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"quarterturn-322a6",appId:"1:685098201551:web:842bd903b9062aafb6e2ba"}
+const $=id=>document.getElementById(id),say=t=>$('info').textContent=t
+function times(){for(const [id,timeZone] of [['india','Asia/Kolkata'],['aus','Australia/Sydney']])$(id).textContent=new Date().toLocaleTimeString('en-US',{timeZone,hour:'numeric',minute:'2-digit'})}
+times();setInterval(times,15000)
+firebase.initializeApp(window.firebaseConfig)
+const auth=firebase.auth(),db=firebase.database(),link=location.hash.slice(1)
+$('login').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>say('Sign-in did not finish. Try again.'))
+$('logout').onclick=async()=>{await auth.signOut();location.reload()}
+function denied(){say('Access unavailable. Check your invitation and Google account.');$('guest').hidden=$('owner').hidden=true}
+auth.onAuthStateChanged(async user=>{
+ $('login').hidden=!!user;$('logout').hidden=!user;$('guest').hidden=$('owner').hidden=true
+ if(!user)return say(link?'Sign in with the invited Google account.':'Sign in to manage invitations.')
+ if(link){
+ if(!/^[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{20}$/.test(link))return denied()
+ const [uid,key]=link.split('/'),base=db.ref('users/'+uid),slot=base.child('events/_qtFamily')
+ let name,watch
+ base.child('invites/'+key).on('value',s=>{
+ if(!s.exists())return denied()
+ name=s.val().name;$('greeting').textContent='Hello, '+name;$('guest').hidden=false;say('Ready to send')
+ },denied)
+ $('heart').onclick=()=>{$('note').value='Thinking of you';$('guest').requestSubmit()}
+ $('guest').onsubmit=async e=>{
+ e.preventDefault()
+ const text=$('note').value.trim(),id=crypto.randomUUID().replaceAll('-','')
+ if(!/^[ -~]{1,36}$/.test(text))return say('Use English letters, numbers and punctuation.')
+ if(watch)slot.child('reply').off('value',watch)
+ $('post').disabled=$('heart').disabled=true;say('Sending…')
+ try{
+ await slot.set({id,text,invite:key,from:name,at:firebase.database.ServerValue.TIMESTAMP})
+ say('Sent. Waiting for a reply…')
+ watch=slot.child('reply').on('value',s=>{let r=s.val();if(r?.id===id)say('Desk replied · '+['','Yes','Call later','Got it'][r.answer]);else if(r)say('A newer note has arrived.')},()=>say('This note has been replaced or access has ended.'))
+ }catch{say('Could not send. Check your invitation or try again in 30 seconds.')}
+ finally{$('post').disabled=$('heart').disabled=false}
+ }
+ return
+ }
+ const invites=db.ref('users/'+user.uid+'/invites')
+ invites.on('value',snap=>{
+ $('owner').hidden=false;$('list').replaceChildren();say('Only invited accounts can send notes.')
+ snap.forEach(s=>{
+ let row=document.createElement('article'),copy=document.createElement('button'),del=document.createElement('button')
+ row.textContent=s.val().name+' · '+s.val().email
+ copy.type=del.type='button';copy.textContent='Copy link';del.textContent='Revoke'
+ copy.onclick=async()=>{let url=location.origin+location.pathname+'#'+user.uid+'/'+s.key;try{await navigator.clipboard.writeText(url);say('Link copied. Share it privately.')}catch{prompt('Copy invitation',url)}}
+ del.onclick=()=>{if(confirm('Revoke this invitation?'))s.ref.remove().catch(()=>say('Could not revoke.'))}
+ row.append(document.createElement('br'),copy,del);$('list').append(row)
+ })
+ },denied)
+ $('owner').onsubmit=async e=>{e.preventDefault();let name=$('nick').value.trim();if(!name)return say('Enter a display name.')
+ try{await invites.push({name,email:$('mail').value.trim().toLowerCase()});$('owner').reset();say('Invitation created. Copy the link below.')}catch{say('Could not create invitation.')}}
+})
+</script></html>
