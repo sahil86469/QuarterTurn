@@ -48,7 +48,7 @@ body:not(.ready)>main,body:not(.ready)>header{display:none}#pom select{width:aut
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
 <section id="rituals"><b>Daily habits</b><div class="row" id="habitList"></div><small class="sub" id="habitInfo">Tap to tick off today. Numbers show your streak in days.</small></section><section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div><p class="sub" id="hours"></p></section><section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
 <dialog id="studio" aria-labelledby="stTitle">
-<div class="row"><div><small>QUARTERTURN　/　V4</small><h2 id="stTitle">Display studio</h2></div><i></i><button id="stClose">Close</button></div>
+<div class="row"><div><small>QUARTERTURN　/　V5</small><h2 id="stTitle">Display studio</h2></div><i></i><button id="stClose">Close</button></div>
 <div class="stBody"><div><canvas id="mock" width="800" height="480"></canvas><p class="sub">Sample artwork · V4 needs build 114 or later. Apply updates all paired displays. Tap Inbox on the clock to read recent alerts.</p>
 <div id="health" aria-live="polite"></div>
 <section class="msg"><b>Personal message</b><p class="sub">Show a note on your paired displays. A new note replaces the last one. Quiet hours hold unexpired notes.</p>
@@ -60,6 +60,8 @@ body:not(.ready)>main,body:not(.ready)>header{display:none}#pom select{width:aut
 <p id="sceneHint" class="sub"></p>
 <label>Night dimming<select id="dim4"><option value="0">Off</option><option value="5">Gentle</option><option value="9">Medium</option><option value="12">Extra dim</option></select></label>
 <p class="sub">Colours fade over the hour before sleep and brighten after wake. Weekend times apply automatically.</p>
+<label><input type="checkbox" id="music5" checked> Show PC music on the clock</label>
+<p class="sub">Build 115+ · On the clock open Settings → PC music. Enter the address and pairing code in the <a href="https://github.com/sahil86469/QuarterTurn/releases/download/qt-115/QuarterTurn.exe" style="color:inherit">Windows x64 companion</a>. Enable Music sessions only there to filter video. Volume changes your laptop output.</p>
 <label><input type="checkbox" id="brief4" checked> Morning briefing at wake time</label>
 <label><input type="checkbox" id="bigFocus"> Full-screen countdown on the Focus page</label>
 <div class="fields">
@@ -215,7 +217,7 @@ let tomorrow=new Date(n);tomorrow.setDate(n.getDate()+1)
 for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if(+e.alarm>=0&&!e.done?.[d]&&offset+mins(e.start)-e.alarm===t&&!sent.has(k+d)){sent.add(k+d);notify(e.name+' · '+fmt(e.start))}
 },3000)
 let meta={},paired=[],initialized=false,customizing=false
-const prefNames=["scenery", "brief4", "bigFocus", "dim4", "rentPaid", "rentCost", "dawn4", "work4", "sea4", "city4", "space4",'face','themeChoice','skyChoice','widget','idle','finish','bed','wake','lateBed','lateWake','motion','reverse','deep','alerts','bedside']
+const prefNames=["music5","scenery", "brief4", "bigFocus", "dim4", "rentPaid", "rentCost", "dawn4", "work4", "sea4", "city4", "space4",'face','themeChoice','skyChoice','widget','idle','finish','bed','wake','lateBed','lateWake','motion','reverse','deep','alerts','bedside']
 function config(){
  return Object.fromEntries(prefNames.map(id=>{let x=$(id);return [id,x.type==='checkbox'?+x.checked:['time','date'].includes(x.type)?x.value:+x.value]}))
 }
