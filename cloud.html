@@ -31,16 +31,20 @@ dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{backgro
 .grid .has.gold:after{background:#ec971d}
 .grid .sel.has:after{background:white}
 @media(max-width:600px){#highlights{padding:12px 10px 4px}#highlights h2{font-size:16px}.rank{font-size:12px;padding:9px 2px;max-width:93px}.jump{gap:6px}.task{flex-wrap:wrap}.task .edit{flex-basis:54%}.task .live{order:5;margin-left:auto}.jump small{font-size:12px}}
-</style>
+#stats,#pom{padding:18px;margin:16px 0}#chart{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:16px}#chart button{padding:9px 1px;font-size:13px}#chart .current{border-color:var(--accent);background:var(--soft)}
+#chart span{display:block;width:12px;height:44px;margin:9px auto;border-radius:8px}
+#timer{font-variant-numeric:tabular-nums;font-size:38px;margin:12px 0}
+#pom button,#pom select{font-size:14px;padding:10px}
+body:not(.ready)>main,body:not(.ready)>header{display:none}#pom select{width:auto;margin:0}#pom{margin-top:16px}#stats{margin-bottom:18px}</style>
 <header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Private</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
 <main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
-<section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
+<section id="pom"><div class="row"><b>Focus</b><i></i><select id="length" aria-label="Session minutes"><option value="25">25 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="50">50 min</option></select></div><div id="timer">25:00</div><button class="primary" id="startFocus">Start</button> <button id="resetFocus">Reset</button><div class="sub" id="focusNote" style="margin-top:12px;line-height:1.5"></div></section><section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
 <p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><button id="googleInfo" style="width:100%">Google Calendar · Setup</button></aside>
 <dialog id="calendarHelp"><h2>Google Calendar</h2><p>One-way import from your primary calendar. Edit imported events in Google Calendar. Manual events stay in QuarterTurn.</p><p id="importCount"></p><label>Firebase UID for your private sync script<input readonly id="ownerUid" onclick="this.select()"></label><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div>
 <section id="highlights"><div class="row"><h2>Highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
 <div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
-<section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
+<section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div></section><section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
 <dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option><option value="biweekly">Every 2 weeks</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
 <dialog id="devices"><form id="pairForm"><div class="row"><h2>Pair a display</h2><i></i><button type="button" id="closeDevices">Close</button></div>
 <p>Open Weather → Schedule on your ESP32. Enter the device ID exactly as shown, including capital letters.</p>
@@ -101,7 +105,7 @@ function drawHighlights(){
  }
  box.scrollTop=prev
 }
-function draw(){
+function draw(){week();
  const n=now(),time=n.getHours()*60+n.getMinutes(),d=date(selected),y=month.getFullYear(),m=month.getMonth()
  $('clock').textContent=fmt(pad(n.getHours())+':'+pad(n.getMinutes()))
  $('monthName').textContent=month.toLocaleString('en-AU',{month:'long',year:'numeric'})
@@ -173,20 +177,63 @@ if(minute!==day+t){minute=day+t;draw()}
 let tomorrow=new Date(n);tomorrow.setDate(n.getDate()+1)
 for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if(+e.alarm>=0&&!e.done?.[d]&&offset+mins(e.start)-e.alarm===t&&!sent.has(k+d)){sent.add(k+d);notify(e.name+' · '+fmt(e.start))}
 },3000)
+function week(){
+ let start=date(selected);start.setDate(start.getDate()-(start.getDay()+6)%7)
+ let total=0,done=0;$('chart').replaceChildren()
+ for(let j=0;j<7;j++){
+ const d=iso(start),list=rows(d),n=list.length,k=list.filter(([,e])=>e.done?.[d]).length
+ total+=n;done+=k
+ let b=document.createElement('button');b.className=d===selected?'current':''
+ b.innerHTML=['Mo','Tu','We','Th','Fr','Sa','Su'][j]+' '+start.getDate()+'<span style="background:linear-gradient(to top,var(--accent) '+(n?100*k/n:0)+'%,var(--line) 0)"></span>'+k+'/'+n
+ b.onclick=()=>select(d);$('chart').append(b);start.setDate(start.getDate()+1)
+ }
+ $('weekTotal').textContent=done+' of '+total+' complete'
+}
+let focusState=null,clockDelta=0,pairedCount=0,posting=false,focusLoaded=false
+function secondsLeft(){
+ if(!focusState)return Number($('length').value)*60
+ const {at,action,seconds}=focusState
+ return Math.max(0,Math.ceil(seconds-(['start','resume'].includes(action)?Math.max(0,Date.now()+clockDelta-at)/1000:0)))
+}
+function displayFocus(){
+ const seconds=secondsLeft(),running=seconds>0&&['start','resume'].includes(focusState?.action)
+ $('timer').textContent=pad(Math.floor(seconds/60))+':'+pad(seconds%60)
+ $('startFocus').textContent=running?'Pause':focusState?.action==='pause'&&seconds?'Resume':'Start'
+ $('length').disabled=posting||running||focusState?.action==='pause'
+ $('startFocus').disabled=$('resetFocus').disabled=posting||!focusLoaded||!connected
+ $('focusNote').textContent=!connected?'Waiting for connection':!focusLoaded?'Loading…':!pairedCount?'Pair a screen under Displays for timer sync.':(seconds===0?'Complete · ':'')+'Paired display sync · Requires build 110 or newer.'
+}
+function readFocus(command){
+ focusLoaded=true
+ focusState=command&&[5,15,25,50].includes(command.minutes)&&Number.isFinite(command.at)&&Number.isFinite(command.seconds)&&['start','resume','pause','reset'].includes(command.action)?command:null
+ if(focusState)$('length').value=String(focusState.minutes)
+ displayFocus()
+}
+async function sendFocus(action){
+ if(!connected||!ref||posting||!focusLoaded)return
+ const minutes=Number($('length').value)
+ const seconds=['start','reset'].includes(action)?minutes*60:secondsLeft()
+ posting=true;displayFocus()
+ try{
+ await ref.child('_qtFocus').set({action,seconds,minutes,at:firebase.database.ServerValue.TIMESTAMP})
+ notify(action==='start'?minutes+' min timer started':action==='resume'?'Timer resumed':action==='pause'?'Timer paused':'Timer reset')
+ }catch{notify('Timer sync failed. Check your Firebase access.')}
+ finally{posting=false;displayFocus()}
+}
+$('startFocus').onclick=()=>sendFocus($('startFocus').textContent.toLowerCase())
+$('resetFocus').onclick=()=>sendFocus('reset')
+$('length').onchange=()=>{focusState=null;displayFocus()}
+setInterval(displayFocus,500)
+
 async function cloud(){
- $('auth').showModal();$('auth').oncancel=e=>e.preventDefault()
+ $('auth').innerHTML='<p>Checking your Google account…</p><a href="./">Back to sign in</a><p id="error"></p>';$('auth').showModal()
  for(let part of ['app','auth','database'])await new Promise((resolve,reject)=>{let el=document.createElement('script');el.onload=resolve;el.onerror=reject;el.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-'+part+'-compat.js';document.head.append(el)})
  firebase.initializeApp(window.firebaseConfig)
- $('signin').disabled=false
- $('login').onsubmit=async e=>{
- e.preventDefault();$('error').textContent=''
- try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}
- catch(err){$('error').textContent='Sign-in did not finish. '+err.code}
- }
- firebase.auth().onAuthStateChanged(user=>{if(!user){events={};ref=null;draw();$('account').textContent='Private';if(!$('auth').open)$('auth').showModal();return}
- $('auth').close();$('account').innerHTML='<button id="manage">Displays</button> <button id="logout">Sign out</button>';$('logout').onclick=async()=>{await firebase.auth().signOut();location.reload()}
+ firebase.auth().onAuthStateChanged(user=>{if(!user){location.replace('./');return}
+ document.body.classList.add('ready')
+ $('auth').close();$('account').innerHTML='<button id="manage">Displays</button> <button id="logout">Sign out</button>';$('logout').onclick=async()=>{await firebase.auth().signOut();location.replace('./')}
  const db=firebase.database();db.ref('.info/connected').on('value',s=>{connected=s.val()===true;$('hint').textContent=connected?'Connected to Firebase':'Reconnecting…'})
- const devices=db.ref('devices')
+ db.ref('.info/serverTimeOffset').on('value',s=>clockDelta=Number(s.val())||0);const devices=db.ref('devices')
  $('ownerUid').value=user.uid
  $('googleInfo').onclick=()=>{
  const count=Object.values(events).filter(e=>e.source==='google').length
@@ -206,7 +253,7 @@ async function cloud(){
  catch{message('Pairing failed. Check the account and connection.')}
  finally{$('pair').disabled=false}
  }
- devices.on('value',s=>{
+ devices.on('value',s=>{pairedCount=s.numChildren();
  const box=$('paired');box.replaceChildren()
  if(!s.exists())box.textContent='No displays paired.'
  s.forEach(child=>{
@@ -220,7 +267,8 @@ async function cloud(){
  p.append(b);box.append(p)
  })
  },()=>message('Unable to read paired displays.'))
- ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};draw()},async()=>{events={};draw();await firebase.auth().signOut();$('error').textContent='This account cannot access the schedule. Choose the owner account.'})})
+ ref=db.ref('users/'+user.uid+'/events');ref.on('value',s=>{events=s.val()||{};readFocus(events._qtFocus);delete events._qtFocus;draw()},async()=>{events={};draw();await firebase.auth().signOut();$('error').textContent='This account cannot access the schedule. Choose the owner account.'})})
 }
 draw();cloud().catch(()=>$('error').textContent='Cannot connect to Firebase. Check config.js and internet access.')
 </script></html>
+

@@ -1,273 +1,35 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>QuarterTurn • Planner</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuarterTurn · Sign in</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif;--bg:#f3f6f6;--card:white;--ink:#183338;--mut:#607779;--line:#e1eaea;--accent:#08796e;--soft:#e2f4ee}
-body.dark{color-scheme:dark;--bg:#101c21;--ink:#f3fafa;--card:#192c31;--line:#32474b;--mut:#abc2c4;--soft:#224742;--accent:#68dfc4}
-button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);padding:11px 14px;border-radius:11px;cursor:pointer}button:hover{filter:brightness(.94);box-shadow:0 0 0 2px var(--soft)}
-header{background:var(--card);border-bottom:1px solid var(--line)}nav,main{max-width:1140px;margin:auto;padding:0 24px}nav,.row{display:flex;align-items:center;gap:10px}nav{height:76px}strong{font-size:21px;letter-spacing:-.9px}small,.sub{color:var(--mut);font-size:13px}i{flex:1}main{display:grid;grid-template-columns:322px 1fr;gap:28px;margin-top:34px;margin-bottom:36px}
-section,dialog{background:var(--card);border:1px solid var(--line);border-radius:21px;overflow:hidden;color:inherit;box-shadow:0 4px 14px #102b3104}
-.hero{background:#123e45;color:white;position:relative;height:180px;padding:23px;border:0}.hero svg{position:absolute;bottom:0;right:0;width:100%}#clock{font-size:34px;font-weight:bold;letter-spacing:-1px;margin-top:6px;position:relative}
-#month{padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center;margin-top:13px}.grid button,.plain{border:0;padding:7px;background:transparent}.grid button{height:39px;position:relative;font-size:14px}.grid small{padding:8px 0}.grid .sel,.primary{background:#08796e;color:white;font-weight:bold;border-color:transparent}.grid .has:after{content:'';position:absolute;bottom:3px;left:46%;background:currentColor;width:4px;height:4px;border-radius:50%}.today{color:var(--accent);font-weight:bold;background:var(--soft)!important}
-article{min-width:0}.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:bold;color:var(--accent)}h1{font-size:32px;letter-spacing:-1.2px;margin:7px 0 0}.top{margin:5px 0 22px}.progress{padding:18px 22px;background:var(--soft);border-radius:16px;margin-bottom:18px}.track{height:6px;border-radius:5px;background:#719b962e;margin-top:12px}.track div{height:100%;background:var(--accent);border-radius:6px}
-.task{display:flex;gap:15px;align-items:center;padding:21px;border-top:1px solid var(--line)}.task:first-child{border:0}.edit{display:flex;flex:1;align-items:center;gap:18px;text-align:left;min-width:0}.time{font-size:14px;width:75px;flex:none;font-variant-numeric:tabular-nums}.time small,.title small{display:block;margin-top:6px}.title{border-left:4px solid var(--c);padding:3px 0 3px 15px;overflow-wrap:anywhere;font-size:17px}.done b{text-decoration:line-through;color:var(--mut)}.check{border-radius:50%;width:28px;height:28px;padding:0;border:2px solid var(--line)}.done .check{background:#08796e;color:white;border:0}.live{color:var(--accent);font-size:12px;font-weight:bold;background:var(--soft);border-radius:8px;padding:6px}
-dialog{width:min(420px,96vw);padding:24px;overflow:auto}dialog::backdrop{background:#08272b70}label{display:block;flex:1;min-width:0;font-size:14px;margin-bottom:16px}input,select{display:block;width:100%;margin-top:6px}h2{margin:0 0 19px}#notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#153d43;color:white;padding:15px;border-radius:12px;z-index:10}#notice:empty{display:none}#account{font-size:13px}aside p{line-height:1.6}
-@media(max-width:800px){main{grid-template-columns:1fr;margin-top:16px;gap:15px}nav,main{padding:0 12px}nav{height:62px;gap:5px}strong{font-size:18px}nav button{padding:9px}.hero{height:98px;padding:15px}.hero svg{width:230px}.hero #clock{font-size:26px}#month{margin:12px 0 0;padding:10px}.grid{margin-top:2px}.grid button{height:34px}aside p{display:none}h1{font-size:22px}.task{padding:13px 10px;gap:5px}.edit{gap:5px}.title{font-size:15px;padding-left:9px}.time{width:68px;font-size:13px}.top{margin-bottom:12px}.primary{padding:11px}.live{font-size:11px;padding:3px}}
-@media(max-width:480px){nav strong{font-size:14px}nav button{font-size:12px;padding:8px 5px}nav{padding:0 6px}#devices{padding:16px}}dialog{max-height:92dvh}#rangeHelp{margin:0 0 14px;line-height:1.4}#entry label{margin-bottom:11px}@media(max-width:480px){#editor{padding:14px}#entry input{padding:9px 5px;font-size:14px;min-width:0}}
-#highlights{margin-bottom:18px;padding:16px 18px 8px}
-#highlights h2{font-size:18px;margin:0}
-#hlMonth{font-size:13px;color:var(--accent);font-weight:bold}
-#hlList{max-height:219px;overflow:auto;margin-top:10px}
-#hlList .row{border-top:1px solid var(--line);min-height:71px}
-.jump{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left;padding:9px 0}
-.jump span{min-width:0;overflow-wrap:anywhere}
-.jump small{display:block;margin-top:4px}
-.jump time{font-size:18px;font-weight:bold;text-align:center;flex:none;min-width:39px}
-.jump time small{font-size:11px;text-transform:uppercase}
-.rank{font-weight:bold;font-size:13px;border-radius:9px;padding:9px 6px;max-width:120px}
-.critical{color:#a01838;background:#ffebef;border-color:#ffd6dd}
-.important{color:#834607;background:#fff1d5;border-color:#ffe4ae}
-.dark .critical{color:#ffafbd;background:#472737;border-color:#74364b}
-.dark .important{color:#ffcf8e;background:#423321;border-color:#614b33}
-.grid .has.red:after,.grid .has.gold:after{width:7px;height:5px;left:42%;background:#e44966}
-.grid .has.gold:after{background:#ec971d}
-.grid .sel.has:after{background:white}
-@media(max-width:600px){#highlights{padding:12px 10px 4px}#highlights h2{font-size:16px}.rank{font-size:12px;padding:9px 2px;max-width:93px}.jump{gap:6px}.task{flex-wrap:wrap}.task .edit{flex-basis:54%}.task .live{order:5;margin-left:auto}.jump small{font-size:12px}}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;color:#143339;background:#e9f2ef;font:16px/1.55 system-ui;padding:24px}
+main{width:min(950px,100%);display:grid;grid-template-columns:1fr 1.13fr;background:white;box-shadow:0 26px 80px #153e3b20;border-radius:28px;overflow:hidden}
+aside{color:white;background:linear-gradient(153deg,#122f3a,#136663);display:flex;flex-direction:column;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:700;padding:36px}
+h1,h2{letter-spacing:-.045em;line-height:1.13;margin:0}h1{font-size:clamp(34px,4vw,48px);padding:36px 36px 0}h2{font-size:34px}section{padding:54px 40px;align-self:center}
+p{color:#52696c;margin:12px 0 26px}small{font-size:12px;letter-spacing:.14em;font-weight:bold;color:#087467;display:block;margin-bottom:14px}
+button,a{display:flex;justify-content:center;align-items:center;gap:10px;padding:15px;border:1px solid #cfdfda;border-radius:14px;background:#fff;text-decoration:none;font:600 15px system-ui;color:#18363b;cursor:pointer}
+button{background:#006e61;color:white;border:0}button:disabled{opacity:.6}button:hover,a:hover{box-shadow:0 0 0 4px #d1eee7}
+nav{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+footer{font-size:14px;border-top:1px solid #dae6e3;margin-top:28px;padding-top:20px;color:#587074}footer b{color:#173b3d}
+#message{font-size:14px;margin-top:12px;color:#925129}
+@media(max-width:760px){body{padding:14px}main{max-width:490px;grid-template-columns:1fr}aside{position:relative;min-height:155px;overflow:hidden}aside>svg{position:absolute;right:-12px;bottom:0;width:68%}h1{display:none}.brand{padding:22px;z-index:1}section{padding:28px 22px}nav{grid-template-columns:1fr}h2{font-size:28px}}
 </style>
-<style>
-body.locked>header,body.locked>main,body.locked>#notice{display:none}
-#gate{min-height:100dvh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 30% 10%,#235960,#081b29 78%)}
-#gate[hidden]{display:none}
-#gate form{width:min(100%,412px);border-radius:26px;padding:30px;background:var(--card);box-shadow:0 32px 92px #0004}
-#gate svg{width:100%;height:135px;display:block;background:linear-gradient(#124250,#20766e);border-radius:16px;margin:18px auto}
-#gate h1{font-size:28px;margin:16px 0 6px}#gate p{line-height:1.55;color:var(--mut);margin:8px 0 18px}
-#gate input,#gate button{width:100%;margin-top:9px}#gate input{cursor:text}#gate a,#gate label{color:var(--accent);font-size:14px}
-#gate .links{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-#gate #err{color:#ca634d;font-size:14px}#gate [hidden]{display:none!important}
-#stats,#pom{padding:18px;margin:16px 0}#chart{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:16px}#chart button{padding:9px 1px;font-size:13px}#chart .current{border-color:var(--accent);background:var(--soft)}
-#chart span{display:block;width:12px;height:44px;margin:9px auto;border-radius:8px}
-#timer{font-variant-numeric:tabular-nums;font-size:38px;margin:12px 0}
-#pom button,#pom select{font-size:14px;padding:10px}
-#account{display:flex;gap:5px;align-items:center}#account button{padding:9px;font-size:13px}
-@media(max-width:620px){nav{padding:0 9px;gap:5px}nav strong{font-size:16px}nav svg{width:24px}#mode{padding:7px}#gate form{padding:22px}#gate svg{height:94px}}
-</style></head><body class="locked">
-<div id="gate"><form id="unlock">
-<strong>QuarterTurn</strong> <small> &nbsp; / &nbsp; LOCAL PLANNER</small>
-<svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg>
-<h1 id="welcome">Create a local password</h1>
-<p id="details">Start a separate planner on this browser. No email needed. Keep your password safe. It cannot be reset.</p>
-<label>Password<input type="password" id="pass" required minlength="10" maxlength="256" autocomplete="new-password" placeholder="At least 10 characters"></label>
-<label id="again">Confirm password<input type="password" id="confirmPass" autocomplete="new-password" required></label>
-<button id="enter" class="primary">Create planner</button>
-<p id="err" role="alert"></p>
-<div class="links"><label id="restoreLabel" style="cursor:pointer">Restore backup<input type="file" id="restore" accept=".json" hidden></label><a href="cloud.html">Existing cloud planner ↗</a></div>
-</form></div>
-
-<header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account"><button id="backup">Backup</button><button id="lockBtn">Lock</button></span><button id="mode" aria-label="Change theme">☾</button></nav></header>
-<main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
-<section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
-<p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><section id="pom"><div class="row"><b>Focus</b><i></i><select id="length" aria-label="Session minutes"><option value="25">25 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="50">50 min</option></select></div><div id="timer">25:00</div><button class="primary" id="startFocus">Start</button> <button id="resetFocus">Reset</button></section><p class="sub">Local only · No ESP32 sync. Locks after 15 idle minutes outside a running session. Download a backup before clearing browser data. Restore in a fresh browser profile with the same password.</p></aside>
-<article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div><section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div></section>
-<section id="highlights"><div class="row"><h2>Highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
-<div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
-<section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
-<dialog id="editor"><form id="entry"><h2 id="action"></h2><label>Activity<input id="name" maxlength="70" required placeholder="e.g. Robotics lab"></label><div class="row"><label>From date<input id="day" type="date" required></label><label>To date (optional)<input id="until" type="date"></label></div><p class="sub" id="rangeHelp"></p><div class="row"><label>Start<input type="time" id="start" required></label><label>End<input type="time" id="end" required></label></div><div class="row"><label>Category<select id="category"></select></label><label>Priority<select id="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical</option></select></label></div><label>Repeat<select id="repeat"><option value="once">Once or daily through end date</option><option value="weekly">Weekly on this weekday</option><option value="biweekly">Every 2 weeks</option></select></label><label>Reminder<select id="alarm"><option value="-1">None</option><option value="0">At start</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option></select></label><small>Reminders appear while this tab is active. Editing or deleting a series affects every date.</small><p class="row"><button id="remove" type="button">Delete</button><i></i><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></p></form></dialog>
-<div id="notice" role="status"></div><script>
-const $=id=>document.getElementById(id),cats={Work:'#168979',Study:'#7771ce',Fitness:'#e39038',Personal:'#dd7281',Projects:'#338acf'}
-const now=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Australia/Sydney'})),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),pad=n=>String(n).padStart(2,'0'),date=s=>new Date(s+'T12:00:00'),fmt=t=>((+t.slice(0,2)%12)||12)+t.slice(2)+(+t.slice(0,2)>=12?' PM':' AM'),mins=t=>+t.slice(0,2)*60 + +t.slice(3)
-let today=iso(now()),selected=today,month=date(today),events={},editing,ref,connected=false
-const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const examples=()=>Object.fromEntries([['Morning workout','07:00','08:00','Fitness'],['Internship','08:30','12:30','Work'],['Lunch break','12:30','13:15','Personal'],['Robotics lab','14:00','16:30','Projects'],['ROS 2 study','18:00','19:00','Study'],['Evening walk','20:00','20:30','Fitness']].map(([name,start,end,category],i)=>['sample'+i,{name,start,end,category,day:today,repeat:'once',alarm:'-1',sample:true,done:i<2?{[today]:true}:{}}]))
-const rows=d=>Object.entries(events).filter(([k,e])=>d>=e.day&&(!e.until||d<=e.until)&&(e.repeat==='biweekly'?(Date.parse(d)-Date.parse(e.day))%1209600000===0:e.repeat==='weekly'?date(d).getDay()===date(e.day).getDay():!!e.until||d===e.day)).sort((a,b)=>a[1].start.localeCompare(b[1].start))
-function select(d){selected=d;month=date(d);draw()}
-function priorityOf(e){return ['critical','important'].includes(e.priority)?e.priority:'normal'}
-function rankMenu(k,e){
- const menu=document.createElement('select')
- menu.className='rank '+priorityOf(e)
- menu.setAttribute('aria-label','Priority for '+e.name+(e.until||e.repeat==='weekly'||e.repeat==='biweekly'?' (entire series)':''))
- menu.title='Priority for the entire event, including repeats'
- for(const v of ['normal','important','critical'])menu.add(new Option(v[0].toUpperCase()+v.slice(1),v))
- menu.value=priorityOf(e)
- menu.onchange=async()=>{
- const value=menu.value
- if(!await save(k+'/priority',value==='normal'?null:value))menu.value=priorityOf(e)
- }
- return menu
-}
-function highlightsFor(){
- const out=[]
- for(let days=0;days<=30;days++){
- const d=date(today)
- d.setDate(d.getDate()+days)
- const day=iso(d)
- for(const [k,e] of rows(day)){
- if(priorityOf(e)==='normal'||e.done?.[day]||e.source==='google')continue
- out.push({day,k,e,days})
- }
- }
- return out
-}
-function drawHighlights(){
- const box=$('hlList'),prev=box.scrollTop
- $('hlMonth').textContent='Today + next 30 days'
- const items=highlightsFor()
- box.replaceChildren()
- if(!items.length)box.innerHTML='<p class="sub">No upcoming highlights. Set an event to <b>Important</b> or <b>Critical</b> to show it here.</p>'
- for(const {day,k,e,days} of items){
- const line=document.createElement('div'),jump=document.createElement('button'),dt=date(day)
- line.className='row';jump.className='plain jump'
- jump.innerHTML='<time>'+dt.getDate()+'<small>'+dt.toLocaleDateString('en-AU',{month:'short'})+'</small></time><span><b>'+escapeText(e.name)+'</b><small>'+fmt(e.start)+' · '+(days===0?'Today':days===1?'Tomorrow':'In '+days+' days')+'</small></span>'
- jump.onclick=()=>{select(day);$('list').scrollIntoView({block:'nearest',behavior:'smooth'})}
- line.append(jump,rankMenu(k,e));box.append(line)
- }
- box.scrollTop=prev
-}
-function draw(){week()
- const n=now(),time=n.getHours()*60+n.getMinutes(),d=date(selected),y=month.getFullYear(),m=month.getMonth()
- $('clock').textContent=fmt(pad(n.getHours())+':'+pad(n.getMinutes()))
- $('monthName').textContent=month.toLocaleString('en-AU',{month:'long',year:'numeric'})
- $('heading').textContent=selected===today?'TODAY':'DAILY SCHEDULE'
- $('dateTitle').textContent=d.toLocaleString('en-AU',{weekday:'long',month:'short',day:'numeric'})
- $('days').innerHTML='MTWTFSS'.split('').map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+6)%7)
- for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
- let day=iso(new Date(y,m,j)),b=document.createElement('button');b.textContent=j;b.className=(selected===day?'sel':today===day?'today':'')+(rows(day).length?' has':'');let pendingRanks=rows(day).filter(([,e])=>!e.done?.[day]).map(([,e])=>priorityOf(e));b.className+=pendingRanks.includes('critical')?' red':pendingRanks.includes('important')?' gold':'';b.onclick=()=>select(day);$('days').append(b)}
- drawHighlights()
- let items=rows(selected),manual=items.filter(([,e])=>e.source!=="google"),done=manual.filter(([k,e])=>e.done?.[selected]).length
- $('summary').textContent=manual.length?'Daily progress':items.length?'Google Calendar':'Free day';$('count').textContent=manual.length?done+' of '+manual.length+' complete':items.length+' events';$('bar').style.width=100*done/(manual.length||1)+'%'
- $('list').innerHTML=items.length?'':'<p style="padding:24px;text-align:center">No events scheduled. Tap Add event to plan your day.</p>'
- for(let [k,e] of items){
- let completed=e.done?.[selected],live=!completed&&selected===today&&time>=mins(e.start)&&time<mins(e.end)
- let div=document.createElement('div');div.className='task'+(completed?' done':'')
- div.innerHTML='<button class="check" aria-label="Toggle completion">'+(completed?'✓':'')+'</button><button class="plain edit"><span class="time">'+fmt(e.start)+'<small>'+fmt(e.end)+'</small></span><span class="title" style="--c:'+(e.source==="google"?"#4285f4":cats[e.category])+'"><b>'+escapeText(e.name)+'</b><small>'+escapeText(e.category)+(e.repeat==='biweekly'?' · Every 2 weeks':e.repeat==='weekly'?' · Weekly':e.until&&e.until!==e.day?' · Daily':'')+(+e.alarm>=0?' · Reminder':'')+'</small></span></button>'+(live?'<span class="live">'+(mins(e.end)-time)+'m left</span>':'')
- if(e.source==='google'){
- div.firstChild.remove()
- div.children[0].onclick=()=>notify('Read-only · Edit this event in Google Calendar')
- if(e.allDay)div.querySelector('.time').textContent='All day'
- $('list').append(div);continue
- }
- div.append(rankMenu(k,e))
- div.firstChild.onclick=()=>save(k+'/done/'+selected,!completed)
- div.children[1].onclick=()=>edit(k);$('list').append(div)
- }
- $('clear').hidden=!Object.values(events).some(e=>e.sample)
- $('hint').textContent='Encrypted in this browser · Reminders work while this page is open and unlocked.'
-}
-function notify(s){$('notice').textContent=s;clearTimeout(window.toast);window.toast=setTimeout(()=>$('notice').textContent='',12000)}
-async function save(path,value){if(!secret||busy)return false;
- let [key,sub,day]=path.split('/'),copy=JSON.parse(JSON.stringify(events))
- if(sub==='priority')copy[key].priority=value;else if(sub){copy[key].done??={};copy[key].done[day]=value}
- else if(value===null)delete copy[key];else copy[key]=value
- busy=true;try{await persist(copy)}catch{notify('Not saved. Check browser storage or reopen the planner.');return false}finally{busy=false}
- events=copy;draw();return true
-}
-$('category').innerHTML=Object.keys(cats).map(c=>'<option>'+c+'</option>').join('')
-function rangeHelpText(){
- $('until').min=$('day').value
- $('rangeHelp').textContent=$('repeat').value==='biweekly'?'Every 14 days from the start date. Leave To date blank to continue indefinitely.':$('repeat').value==='weekly'?'Weekly on the start weekday. Leave To date blank to repeat indefinitely.':'Use the same hours each day, including both dates. Leave To date blank for one day.'
-}
-$('day').onchange=$('repeat').onchange=rangeHelpText
-function edit(k){editing=k;let e=events[k]||{name:'',day:selected,start:'09:00',end:'10:00',category:'Work',repeat:'once',alarm:'-1'}
- for(let id of ['name','day','until','start','end','category','repeat','alarm'])$(id).value=e[id]||'';rangeHelpText()
- $('priority').value=priorityOf(e)
- $('remove').hidden=!k;$('action').textContent=k?'Edit event':'New event';$('editor').showModal()}
-$('entry').onsubmit=async ev=>{ev.preventDefault();let e={};for(let id of ['name','day','until','start','end','category','repeat','alarm'])e[id]=$(id).value.trim()
- if(!e.name||e.end<=e.start)return alert('Enter a title and an end time after the start.')
- if(e.until&&e.until<e.day)return alert('To date must be on or after From date.')
- if(!e.until)delete e.until
- if($('priority').value!=='normal')e.priority=$('priority').value
- e.done=events[editing]?.done||{}
- if(await save(editing||crypto.randomUUID(),e)){$('editor').close();select(editing&&selected>=e.day&&(!e.until||selected<=e.until)&&rows(selected).some(([k])=>k===editing)?selected:e.day)}}
-$('remove').onclick=async()=>{if(confirm('Delete this event and all its repeats?')&&await save(editing,null))$('editor').close()}
-$('clear').onclick=async()=>{for(let [k,e] of Object.entries(events))if(e.sample)await save(k,null)}
-$('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('editor').close()
-$('today').onclick=()=>select(today)
-for(let [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>select(iso(new Date(month.getFullYear(),month.getMonth()+delta,1)))
-function theme(dark){document.body.classList.toggle('dark',dark);$('mode').textContent=dark?'☀':'☾';localStorage.setItem('qt-dark',dark)}
-$('mode').onclick=()=>theme(!document.body.classList.contains('dark'))
-let sent=new Set(),minute=''
-setInterval(()=>{if(!secret||busy)return;let n=now(),day=iso(n),t=n.getHours()*60+n.getMinutes()
-if(day!==today){let follow=selected===today;today=day;if(follow)select(day);else draw()}
-if(minute!==day+t){minute=day+t;draw()}
-let tomorrow=new Date(n);tomorrow.setDate(n.getDate()+1)
-for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if(+e.alarm>=0&&!e.done?.[d]&&offset+mins(e.start)-e.alarm===t&&!sent.has(k+d)){sent.add(k+d);notify(e.name+' · '+fmt(e.start))}
-},3000)
-const vaultId='quarterturn.local.1',enc=new TextEncoder()
-let secret,salt,raw,restoreData,busy=false,lastInput=Date.now()
-function b64(v){return btoa(Array.from(new Uint8Array(v),n=>String.fromCharCode(n)).join(''))}
-function bytes(v){return Uint8Array.from(atob(v),c=>c.charCodeAt(0))}
-async function derive(p,s){
- const material=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey'])
- return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
-}
-async function persist(data){
- const iv=crypto.getRandomValues(new Uint8Array(12))
- const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,enc.encode(JSON.stringify(data)))
- const value=JSON.stringify({version:1,salt:b64(salt),iv:b64(iv),cipher:b64(ct)})
- if(localStorage.getItem(vaultId)!==raw)throw Error('changed')
- localStorage.setItem(vaultId,value);raw=value
-}
-function setupGate(){
- raw=localStorage.getItem(vaultId)
- if(raw||restoreData){
- $('welcome').textContent=restoreData?'Unlock your backup':'Welcome back'
- $('details').textContent=restoreData?'Enter the original password to restore this planner in this browser.':'Enter your local password to open this browser’s planner.'
- $('again').hidden=true;$('confirmPass').required=false;$('enter').textContent=restoreData?'Restore planner':'Unlock planner'
- $('pass').autocomplete='current-password';$('restoreLabel').hidden=!!raw
+<main><aside><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg> QuarterTurn</div><h1>Make time<br>for your day.</h1><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg></aside>
+<section><small>YOUR PLANNER</small><h2>Welcome back</h2><p>Choose how you’d like to plan your day.</p>
+<nav><button id="google" disabled><svg width="21" height="21" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="white"/><path fill="#4285f4" d="M20 12l-.1-1.3H12v3h4.5q-.3 1.6-1.7 2.4l2.6 2Q20 16 20 12"/><path fill="#34a853" d="M17.4 18.1A8.3 8.3 0 0 1 4.6 16l2.7-2.1q2.3 4.6 7.5 2.2Z"/><path fill="#fbbc05" d="M4.6 16a8.3 8.3 0 0 1 0-8l2.7 2.1q-.8 1.9 0 3.8Z"/><path fill="#ea4335" d="M4.6 8a8.3 8.3 0 0 1 13-2.1l-2.3 2.3q-5-3-8 1.9Z"/></svg>Google sign-in</button><a href="local.html">Local login</a></nav>
+<div id="message" role="status"></div><footer><b>Google</b> opens your synced Highlights, calendar and Focus timer on paired displays.<br><br><b>Local</b> unlocks a separate, encrypted planner in this browser. It stays on this device.</footer></section></main>
+<script>
+window.firebaseConfig={apiKey:"AIzaSyD4BMplSs0qdA5GqJQGcAYznT-ppf5Lxzo",authDomain:"quarterturn-322a6.firebaseapp.com",databaseURL:"https://quarterturn-322a6-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"quarterturn-322a6",appId:"1:685098201551:web:842bd903b9062aafb6e2ba"}
+const google=document.getElementById('google'),msg=document.getElementById('message')
+async function init(){
+ for(const part of ['app','auth'])await new Promise((resolve,reject)=>{const s=document.createElement('script');s.onload=resolve;s.onerror=reject;s.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-'+part+'-compat.js';document.head.append(s)})
+ firebase.initializeApp(window.firebaseConfig)
+ const auth=firebase.auth()
+ auth.onAuthStateChanged(u=>{google.disabled=false;if(u)msg.textContent='Continue with your signed-in Google account.'})
+ google.onclick=async()=>{
+ google.disabled=true;msg.textContent='Opening your planner…'
+ try{if(!auth.currentUser)await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());location.assign('cloud.html')}
+ catch{msg.textContent='Sign-in cancelled or blocked. Allow pop-ups and try again.';google.disabled=false}
  }
 }
-$('restore').onchange=async e=>{
- try{const file=e.target.files[0];if(!file)return;if(file.size>5000000)throw Error()
- const v=JSON.parse(await file.text());if(v.version!==1||!v.salt||!v.iv||!v.cipher)throw Error()
- restoreData=v;setupGate();$('err').textContent=''
- }catch{$('err').textContent='Choose a QuarterTurn backup file.'}
-}
-$('unlock').onsubmit=async e=>{
- e.preventDefault();if(busy)return
- const p=$('pass').value
- if(!raw&&!restoreData&&p!==$('confirmPass').value){$('err').textContent='Passwords do not match.';return}
- busy=true;$('enter').disabled=true
- try{
- const record=raw?JSON.parse(raw):restoreData
- salt=record?bytes(record.salt):crypto.getRandomValues(new Uint8Array(16))
- secret=await derive(p,salt)
- if(record){
- const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(record.iv)},secret,bytes(record.cipher))
- events=JSON.parse(new TextDecoder().decode(clear))
- if(!events||typeof events!=='object'||Array.isArray(events))throw Error()
- for(const event of Object.values(events))if(typeof event.name!=='string'||!/^\d\d:\d\d$/.test(event.start)||!/^\d\d:\d\d$/.test(event.end))throw Error()
- }
- draw();if(!raw)await persist(events)
- $('unlock').reset();$('gate').hidden=true;document.body.classList.remove('locked');lastInput=Date.now()
- }catch{events={};secret=null;$('err').textContent=raw||restoreData?'Could not unlock. Check your password and backup.':'Cannot save. Allow browser storage and use HTTPS.'}
- finally{busy=false;$('enter').disabled=false}
-}
-function lockPlanner(){document.body.classList.add('locked');secret=null;location.reload()}
-$('lockBtn').onclick=()=>{if(!busy)lockPlanner()}
-addEventListener('storage',e=>{if(e.key===vaultId||!e.key)lockPlanner()})
-for(const evt of ['pointerdown','keydown','wheel','touchstart'])addEventListener(evt,()=>lastInput=Date.now())
-addEventListener('pageshow',e=>{if(e.persisted)lockPlanner()})
-$('backup').onclick=()=>{
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='QuarterTurn-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
-}
-function week(){
- let start=date(selected);start.setDate(start.getDate()-(start.getDay()+6)%7)
- let total=0,done=0;$('chart').replaceChildren()
- for(let j=0;j<7;j++){
- const d=iso(start),list=rows(d),n=list.length,k=list.filter(([,e])=>e.done?.[d]).length
- total+=n;done+=k
- let b=document.createElement('button');b.className=d===selected?'current':''
- b.innerHTML=['Mo','Tu','We','Th','Fr','Sa','Su'][j]+' '+start.getDate()+'<span style="background:linear-gradient(to top,var(--accent) '+(n?100*k/n:0)+'%,var(--line) 0)"></span>'+k+'/'+n
- b.onclick=()=>select(d);$('chart').append(b);start.setDate(start.getDate()+1)
- }
- $('weekTotal').textContent=done+' of '+total+' complete'
-}
-let left=1500,end=0
-function tick(){
- if(!secret)return
- if(end){left=Math.max(0,Math.ceil((end-Date.now())/1000));if(!left){end=0;$('startFocus').textContent='Start';notify('Session complete')}}
- $('timer').textContent=pad(Math.floor(left/60))+':'+pad(left%60)
- if(!busy&&!end&&Date.now()-lastInput>900000)lockPlanner()
-}
-$('length').onchange=$('resetFocus').onclick=()=>{end=0;left=60*Number($('length').value);$('startFocus').textContent='Start';tick()}
-$('startFocus').onclick=()=>{if(end){end=0;$('startFocus').textContent='Resume'}else{if(!left)left=60*Number($('length').value);end=Date.now()+left*1000;$('startFocus').textContent='Pause'}tick()}
-setInterval(tick,500)
-try{setupGate();theme(localStorage.getItem('qt-dark')==='true')}catch{$('err').textContent='Enable browser storage to use the local planner.'}
-</script></body></html>
+init().catch(()=>msg.textContent='Google is unavailable. Check your connection or use Local login.')
+</script></html>
