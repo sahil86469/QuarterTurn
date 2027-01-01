@@ -1,0 +1,31 @@
+<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parramatta Mosque · QuarterTurn</title>
+<style>
+body{margin:0;background:#0c1d22;color:#f5fcf9;font:16px system-ui}main{max-width:540px;margin:5vh auto;padding:22px}a,b{color:#72deca}a{text-underline-offset:4px}h1{font-size:clamp(28px,6vw,40px);letter-spacing:-1px;margin:36px 0 4px}p{color:#b6cecf;margin:6px 0 22px}section{padding:8px 20px;background:#172f35;border-radius:22px;margin:12px 0 22px}div{display:flex;justify-content:space-between;gap:14px;padding:17px 0}div+div{border-top:1px solid #304a50}strong{text-align:right}small{display:block;color:#b6cecf;line-height:1.8;margin-bottom:16px}
+</style>
+<main><a href="./">‹ QuarterTurn</a><h1>Parramatta Mosque</h1><p>150 Marsden Street · Sydney time</p>
+<b>Congregation times · Iqamah</b>
+<section id="rows">Checking timetable…</section>
+<small id="status" role="status"></small><a href="https://gopray.app/au/nsw/parramatta-mosque">Verify times on Go Pray ↗</a></main>
+<script>
+const rows=document.getElementById('rows'),note=document.getElementById('status')
+function clock(m){
+ if(m<0)return -m+' min after adhan'
+ return (Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m>=720?' PM':' AM')
+}
+async function refresh(){
+ try{
+ const res=await fetch('https://raw.githubusercontent.com/sahil86469/QuarterTurn/main/prayer.json',{cache:'no-store'})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ const cards=['Fajr','Dhuhr','Asr','Maghrib','Isha','Friday khutbah'].map((name,i)=>{
+ const row=document.createElement('div'),time=document.createElement('strong')
+ time.textContent=i===5?(data.friday||'Check Go Pray'):clock(data[name.toLowerCase()])
+ row.append(name,time);return row})
+ rows.replaceChildren(...cards)
+ const checked=new Date(data.checked*1000)
+ note.textContent=(Date.now()-checked>108000000?'Refresh overdue. Verify times on Go Pray. ':'')+'Source updated '+data.updated+' · Checked '+checked.toLocaleString('en-AU',{timeZone:'Australia/Sydney',dateStyle:'medium',timeStyle:'short'})
+ }catch{rows.textContent='Timetable unavailable. Please check Go Pray.';note.textContent=''}
+}
+refresh();setInterval(refresh,3600000)
+</script></html>
