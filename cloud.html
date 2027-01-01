@@ -282,7 +282,7 @@ function drawSix(g,id,s,face){
  for(let j=y+7;j<351;j+=13)if((i+j)%4){g.fillStyle=(j+i)%3?'#5b6891':'#ffbd78';g.fillRect(i*32+7,j,13,4)}}
  g.fillStyle='#8194b6';for(let i=0;i<86;i++)g.fillRect(i*107%796,68+(s*29+i*53)%271,2,7+i%12)
  }
- g.fillStyle='#fffaf0';g.font='bold 19px Arial';g.fillText('SYDNEY       Fri, 01 Jan             Highlights                   21°   Fair       • • •',30,43)
+ g.fillStyle='#fffaf0';g.font='bold 19px Arial';g.fillText('SYDNEY       Fri, 01 Jan                                          21°   Fair       • • •',30,43)
  if(face===1){g.strokeStyle='#fffaf0';g.lineWidth=4;g.beginPath();g.arc(153,140,78,0,7);g.moveTo(119,163);g.lineTo(153,140);g.lineTo(205,172);g.stroke()}
  else{if(face===2){g.fillStyle='#1e3550';g.fillRect(30,78,144,110);g.fillRect(182,78,144,110)}
  g.fillStyle='white';g.font='bold 93px Arial';g.fillText(face===2?' 08  20':'8:20',20,166)}
@@ -384,17 +384,20 @@ function preview(){
  const bg=new Image()
  bg.onload=()=>{
  if(token!==renderToken)return
- g.save();g.fillStyle='#081f30';g.fillRect(0,0,800,480);g.drawImage(bg,0,54,800,312)
+ g.save();g.fillStyle='#0b3055';g.fillRect(0,0,800,480);g.filter='brightness(1.18)';g.drawImage(bg,0,54,800,312);g.filter='none'
  let phase9=v.skyChoice|| (v.themeChoice===2?4:v.themeChoice===1?2:local.getHours()<6||local.getHours()>=21?4:local.getHours()<9?1:local.getHours()<19?2:3)
- g.fillStyle=['','#ffbb8622','#569de533','#00000000','#07173588'][phase9];g.fillRect(0,54,800,312)
+ g.fillStyle=['','#00000000','#7cb9ff11','#00000000','#12346422'][phase9];g.fillRect(0,54,800,312)
  const txt=(s,x,y,n,c='#fff')=>{g.fillStyle=c;g.font='bold '+n+'px Arial';g.fillText(s,x,y)}
- g.textBaseline='middle';g.textAlign='left';txt('SYDNEY',27,32,19);txt('Highlights',350,32,16);txt('24°   Fair',605,32,19)
+ g.textBaseline='middle';g.textAlign='left';txt('SYDNEY',27,32,19);txt(local.toLocaleDateString('en-AU',{weekday:'short',month:'short',day:'2-digit'}),152,32,19);txt('24°   Fair',605,32,19)
  const hour=local.getHours(),minutes=local.getMinutes()
- if(v.face===2){
- for(let j=0;j<2;j++){let x=23+j*150;g.fillStyle='#122c42';g.beginPath();g.roundRect(x,68,144,112,10);g.fill();txt(pad(j?minutes:hour%12||12),x+15,130,96);g.fillStyle='#071421';g.fillRect(x,123,144,2)}
- }else if(v.face===1){g.strokeStyle='white';g.lineWidth=4;g.beginPath();g.arc(144,143,74,0,7);g.stroke();for(let [t,r] of [[hour*5+minutes/12,39],[minutes,62]]){g.beginPath();g.moveTo(144,143);g.lineTo(144+r*Math.sin(t*Math.PI/30),143-r*Math.cos(t*Math.PI/30));g.stroke()}}
- else txt(pad(hour%12||12)+':'+pad(minutes),25,135,96)
- txt(hour<12?'AM':'PM',336,146,24,'#ffcb6a')
+ if(v.face===1){g.strokeStyle='white';g.lineWidth=4;g.beginPath();g.arc(144,143,74,0,7);g.stroke();for(let [t,r] of [[hour*5+minutes/12,39],[minutes,62]]){g.beginPath();g.moveTo(144,143);g.lineTo(144+r*Math.sin(t*Math.PI/30),143-r*Math.cos(t*Math.PI/30));g.stroke()}}
+ else {
+ const digits=pad(hour%12||12)+':'+pad(minutes)
+ txt(digits,25,117,124,'#26324d');txt(digits,24,114,124,'#fff9ed')
+ if(v.face===2){g.fillStyle='#10274470';g.fillRect(30,110,334,2)}
+ }
+ txt(hour<12?'AM':'PM',v.face===1?255:380,140,23,'#ffe5a2')
+ g.fillStyle='#081f30';g.fillRect(0,366,800,114);g.fillStyle='#0c3037';g.beginPath();g.roundRect(11,371,778,98,10);g.fill()
  txt('UP NEXT',35,395,17,'#78e7cf');txt('Dinner · 7:30 PM',35,435,24);txt('SUNSET',510,395,17,'#78e7cf');txt('8:09 PM',510,435,24)
  g.restore();extraWidgets(g,v);playScene(0,v.motion,v)
  }
