@@ -47,34 +47,41 @@ body:not(.ready)>main,body:not(.ready)>header{display:none}#pom select{width:aut
 #prefs [hidden]{display:none!important}
 #prefs [data-panel]{min-height:150px;margin-bottom:14px}
 </style>
-<header><nav><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong><i></i><span id="account">Private</span><button id="mode" aria-label="Change theme">☾</button></nav></header>
-<main><aside><section class="hero"><svg viewBox="0 0 320 165" aria-hidden="true"><circle cx="253" cy="69" r="34" fill="#ffce83"/><path fill="#41777a" d="M0 130L90 97L151 116L253 80L320 108V165H0"/><path d="M-15 155Q75 3 187 155M-15 146Q75 18 187 146M26 105V150M51 89V150M76 82V150M101 85V150M126 95V150M151 113V150M0 134H186" stroke="#8bc5bd" fill="none" stroke-width="3"/><path d="M164 143Q205 129 205 82Q241 105 245 143M218 143Q240 99 276 102L256 143M243 143Q273 117 309 122L285 143" fill="#fff5da"/><path fill="#248981" d="M0 141H320V165H0"/><path stroke="#93ddd2" d="M3 151h61m60 6h38m46-7h75"/></svg> Sydney, Australia<div id="clock"></div></section>
-<p><a style="color:inherit" href="family.html">Family Connect ↗</a></p><button title="New scenes require build 114 or later" id="openStudio" class="primary">Display studio　↗</button><section id="pom"><div class="row"><b>Focus</b><i></i><select id="length" aria-label="Session minutes"><option value="25">25 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="50">50 min</option></select></div><div id="timer">25:00</div><button class="primary" id="startFocus">Start</button> <button id="resetFocus">Reset</button><div class="sub" id="focusNote" style="margin-top:12px;line-height:1.5"></div></section><section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section>
-<p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><button id="googleInfo" style="width:100%">Google Calendar · Setup</button></aside>
-<dialog id="calendarHelp"><h2>Google Calendar</h2><p>One-way import from your primary calendar. Edit imported events in Google Calendar. Manual events stay in QuarterTurn.</p><p id="importCount"></p><label>Firebase UID for your private sync script<input readonly id="ownerUid" onclick="this.select()"></label><button onclick="this.closest('dialog').close()">Close</button></dialog>
-<article><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div>
-<section id="highlights"><div class="row"><h2>Highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section>
-<p><a style="color:inherit" href="prayer.html">Parramatta Mosque · Prayer times ↗</a></p>
-<div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div>
-<section id="rituals"><b>Daily habits</b><div class="row" id="habitList"></div><small class="sub" id="habitInfo">Tap to tick off today. Numbers show your streak in days.</small></section><section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div><p class="sub" id="hours"></p></section><section id="list"></section><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></article></main>
-<dialog id="studio" aria-labelledby="stTitle">
-<div class="row"><div><small>QUARTERTURN　/　V9</small><h2 id="stTitle">Display studio</h2></div><i></i><button id="stClose">Close</button></div>
-<div class="stBody"><div><canvas id="mock" width="800" height="480"></canvas><div id="sceneRail" aria-label="Scene previews"></div><p class="sub">Choose a scene to preview its motion. Sample layouts illustrate regular hours. Work mode overrides the scene during scheduled hours. Apply updates all paired displays. Swipe down from the top of the clock to read recent alerts.</p>
+<link rel="stylesheet" href="scenic.css?v=125">
+<header><nav><div class="brand125"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#08796e"/><path d="M8 24A16 16 0 0 1 24 8V24Z" fill="#a4ead3"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg><strong>QuarterTurn</strong></div><div class="routes"><a href="#home" data-view125="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Overview</a><a href="#world" data-view125="world"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 15"/></svg>World clocks</a><a href="#plan" data-view125="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21V21H3ZM3 10H21M7 3V7M17 3V7M7 15H9M13 15H15"/></svg>Planner</a><a href="#focus" data-view125="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4A9 9 0 1 0 12.1 4M12 9V13L15 15M9 1H15"/></svg>Focus</a><button id="show125"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22V17H2ZM12 17V21M8 21H16"/></svg>Display Studio</button><a href="prayer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3A10 10 0 1 0 21 17A9 9 0 0 1 18 3Z"/></svg>Prayer times</a><a href="family.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V18H9L3 22ZM8 9H16M8 13H13"/></svg>Family Connect</a><a href="#devices" data-view125="devices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H16V15H3ZM7 20H13M10 15V20M16 9H22V21H16Z"/></svg>Devices</a></div><i></i>
+<button id="deskState"><b>Desk display </b><span id="badge125">Checking…</span></button><div class="acct"><span id="account">Private</span><button id="mode" aria-label="Change theme">☾</button></div></nav></header>
+<main>
+<div id="top125"><h1 id="pageTitle">Overview</h1><span id="clock"></span></div>
+<div id="panorama"><h2 id="hello125"></h2><div id="nextLine"></div><button id="openStudio">Open Display Studio →</button></div>
+<div id="world125" hidden><article style="background-image:linear-gradient(#021632c4,transparent 69%,#07192bb5),url(art/8.jpg)"><b>Sydney</b><strong id="tz0"></strong><span id="day0"></span></article><article style="background-image:linear-gradient(#021632c4,transparent 69%,#07192bb5),url(art/9.jpg)"><b>Hyderabad</b><strong id="tz1"></strong><span id="day1"></span></article><article style="background-image:linear-gradient(#021632c4,transparent 69%,#07192bb5),url(art/10.jpg)"><b>London</b><strong id="tz2"></strong><span id="day2"></span></article><article style="background-image:linear-gradient(#021632c4,transparent 69%,#07192bb5),url(art/11.jpg)"><b>Berlin</b><strong id="tz3"></strong><span id="day3"></span></article><button id="worldPrefs">Change clock face on display</button></div><div id="calendar125" hidden><section id="month"><div class="row"><b id="monthName"></b><i></i><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div></section><p class="sub">All times follow Sydney. Select an activity to edit it. Use the circle to mark it complete.</p><button id="googleInfo" style="width:100%">Google Calendar · Setup</button></div>
+<div id="schedule125"><div class="row top"><div><div class="eyebrow" id="heading"></div><h1 id="dateTitle"></h1></div><i></i><button class="primary" id="add">＋ Add event</button></div><section id="list"></section><div class="progress"><div class="row"><b id="summary"></b><i></i><small id="count"></small></div><div class="track"><div id="bar"></div></div></div><p class="sub" id="hint"></p><button id="clear" hidden>Remove examples</button></div>
+<section id="pom"><div class="row"><b>Focus</b><i></i><select id="length" aria-label="Session minutes"><option value="25">25 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="50">50 min</option></select></div><div id="timer">25:00</div><button class="primary" id="startFocus">Start</button> <button id="resetFocus">Reset</button><div class="ext"><button id="add10">+10 min</button><button id="add30">+30 min</button></div><div class="sub" id="focusNote" style="margin-top:12px;line-height:1.5"></div></section>
+<div id="side125"><section id="highlights"><div class="row"><h2>Highlights</h2><i></i><span id="hlMonth"></span></div><div id="hlList"></div></section><div id="weekly125" hidden><section id="rituals"><b>Daily habits</b><div class="row" id="habitList"></div><small class="sub" id="habitInfo">Tap to tick off today. Numbers show your streak in days.</small></section><section id="stats"><div class="row"><b>Weekly progress</b><i></i><small id="weekTotal"></small></div><div id="chart"></div><p class="sub" id="hours"></p></section></div></div>
+<div id="overviewFocus" class="photoLink"><div>Focus<strong id="quickTime">25:00</strong></div><button id="quickFocus">Open Focus</button></div>
+<a id="prayerLink" class="photoLink" href="prayer.html">Prayer times<strong>Parramatta Mosque</strong>View iqamah →</a>
+<div id="devicePanel" hidden><div class="deviceHero"><h2>Desk display</h2><p id="devicesLive"></p><button class="primary" id="pair125">Manage displays</button></div>
+<section><h2>Display controls</h2><p>Send one adjustment to all paired clocks running build 125 or later. Allow about a minute.</p>
+<label>Brightness <output id="bval">80%</output><input id="bl125" type="range" min="20" max="100" step="5" value="80"></label><button id="sendB">Send brightness</button>
+<label>Windows volume <output id="vval">30%</output><input id="vol125" type="range" min="0" max="100" step="5" value="30"></label><button id="sendV">Send volume</button><p role="status" id="controlNote"></p></section>
+<section><h2>System monitor</h2><p>On the clock, open All pages → System monitor for memory and storage readings.</p><p>Connect the Windows companion for playback controls and volume. Enable PC statistics in the companion to show laptop readings on the clock.</p><button id="openPC">PC settings</button></section></div>
+</main><dialog id="calendarHelp"><h2>Google Calendar</h2><p>One-way import from your primary calendar. Edit imported events in Google Calendar. Manual events stay in QuarterTurn.</p><p id="importCount"></p><label>Firebase UID for your private sync script<input readonly id="ownerUid" onclick="this.select()"></label><button onclick="this.closest('dialog').close()">Close</button></dialog><dialog id="studio" aria-labelledby="stTitle">
+<div class="row"><div><small>QUARTERTURN　/　BUILD 125</small><h2 id="stTitle">Display studio</h2></div><i></i><button id="stClose">Close</button></div>
+<div class="stBody"><div><canvas id="mock" width="800" height="480"></canvas><div id="wallSections"><button type="button" data-section125="0">Home</button><button type="button" data-section125="1">Planner</button><button type="button" data-section125="2">Focus</button><button type="button" data-section125="3">Prayer</button><button type="button" data-section125="4">Media</button><button type="button" data-section125="5">Monitor</button><button type="button" data-section125="6">Bedside</button></div><small>Sample layout · Choose a section, then a photo. Apply to update all paired displays.</small><details id="classic125"><summary>Animated home scenes</summary><div id="sceneRail" aria-label="Scene previews"></div><p class="sub">Choose a scene to preview its motion. Sample layouts illustrate regular hours. Work mode overrides the scene during scheduled hours. Apply updates all paired displays. Swipe down from the top of the clock to read recent alerts.</p></details>
 <div id="health" aria-live="polite"></div>
 <section class="msg"><b>Personal message</b><p class="sub">Show a note on your paired displays. A new note replaces the last one. Quiet hours hold unexpired notes.</p>
 <input id="noteText" placeholder="Remember your lunch" aria-label="Message" maxlength="56">
 <div class="row"><select id="ttl" aria-label="Expires after"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="120">2 hours</option><option value="720">12 hours</option></select><button id="pushNote">Send</button><button id="clearNote">Clear</button></div><p role="status" id="sentNote"></p></section>
 </div><form id="prefs">
-<div id="nav9" aria-label="Display categories"><button type="button" data-category="Home" aria-pressed="true">Home</button><button type="button" data-category="Widgets" aria-pressed="false">Widgets</button><button type="button" data-category="Focus" aria-pressed="false">Focus</button><button type="button" data-category="Alerts" aria-pressed="false">Alerts</button><button type="button" data-category="Night" aria-pressed="false">Night</button><button type="button" data-category="PC" aria-pressed="false">PC</button></div><div data-panel="Home"><button type="button" id="goldenPreset">Use sunset preview</button><p class="sub">Sets Harbour, Flip, Sunset, Up next and Next iqamah. Apply to save. Weekday work mode can override these choices.</p><label>Home scene<select id="scenery"><option value="0">Sydney Harbour</option><option value="1">Alpine Mountains</option><option value="2">Ocean Waves</option><option value="3">Deep Space</option><option value="4">Minimal Luxury</option><option value="5">Automatic · Sydney time</option><option value="6">Northern Lights</option><option value="7">Rainy City</option></select></label>
+<div id="nav9" aria-label="Display categories"><button type="button" data-category="Home" aria-pressed="true">Scenes</button><button type="button" data-category="Widgets" aria-pressed="false">Widgets</button><button type="button" data-category="Focus" aria-pressed="false">Focus</button><button type="button" data-category="Alerts" aria-pressed="false">Alerts</button><button type="button" data-category="Night" aria-pressed="false">Night</button><button type="button" data-category="PC" aria-pressed="false">PC</button></div><div data-panel="Home"><input type="hidden" id="wallHome" value="8"><input type="hidden" id="wallPlan" value="0"><input type="hidden" id="wallFocus" value="1"><input type="hidden" id="wallPrayer" value="4"><input type="hidden" id="wallMusic" value="6"><input type="hidden" id="wallPC" value="5"><input type="hidden" id="wallBed" value="3"><b id="wallName">Home background</b><div id="wallChooser"><button type="button" data-art125="0"><img alt="" src="art/0.jpg">Alpine lake</button><button type="button" data-art125="1"><img alt="" src="art/1.jpg">Bamboo</button><button type="button" data-art125="2"><img alt="" src="art/2.jpg">Island</button><button type="button" data-art125="3"><img alt="" src="art/3.jpg">Deep space</button><button type="button" data-art125="4"><img alt="" src="art/4.jpg">Twilight</button><button type="button" data-art125="5"><img alt="" src="art/5.jpg">Neon city</button><button type="button" data-art125="6"><img alt="" src="art/6.jpg">Coastal road</button><button type="button" data-art125="7"><img alt="" src="art/7.jpg">Morning café</button><button type="button" data-art125="8"><img alt="" src="art/harbour.jpg">Harbour</button></div><small>Photo themes require build 125. Work mode can override Home during scheduled hours.</small><details id="advanced125"><summary>Home clock and scenery</summary><button type="button" id="goldenPreset">Use sunset preview</button><p class="sub">Sets Harbour, Flip, Sunset, Up next and Next iqamah. Apply to save. Weekday work mode can override these choices.</p><label>Home scene<select id="scenery"><option value="0">Photo / Sydney Harbour</option><option value="1">Alpine Mountains</option><option value="2">Ocean Waves</option><option value="3">Deep Space</option><option value="4">Minimal Luxury</option><option value="5">Automatic · Sydney time</option><option value="6">Northern Lights</option><option value="7">Rainy City</option></select></label>
 <div id="rotation" hidden><p class="sub">Start each scene at the time shown. Deep Space continues until morning.</p><div class="fields"><label>Alpine Mountains<input id="dawn4" type="time" required value="06:00"></label><label>Minimal Luxury<input id="work4" type="time" required value="09:00"></label><label>Ocean Waves<input id="sea4" type="time" required value="17:00"></label><label>Sydney Harbour<input id="city4" type="time" required value="19:00"></label><label>Deep Space<input id="space4" type="time" required value="22:00"></label></div></div>
 <p id="sceneHint" class="sub"></p>
-<label><input type="checkbox" id="goldenHome" checked> Detailed Sydney panorama</label><p class="sub">Use Sydney Harbour with Flip and Sunset for the golden view. Turn the panorama off for the original moving sky.</p><div class="fields">
+<label><input type="checkbox" id="goldenHome" checked> Use photo on Home</label><p class="sub">Choose a photo above or turn it off for the moving sky.</p><div class="fields">
 <label>Clock face<select id="face"><option value="0">Digital</option><option value="1">Analogue</option><option value="2" selected>Flip</option><option value="3">Classic</option></select></label>
 <label>Theme<select id="themeChoice"><option value="0">Auto</option><option value="1">Light</option><option value="2">Dark</option></select></label>
 <label>Sky<select id="skyChoice"><option value="0">Sydney daylight</option><option value="1">Morning</option><option value="2">Day</option><option value="3">Sunset</option><option value="4">Night</option></select></label>
 <label>World clocks<select id="digitalWorld"><option value="1">Digital</option><option value="0">Analogue</option></select></label></div><label><input type="checkbox" id="motion" checked> Animate scenery</label>
 <label>Home after<select id="idle"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option><option value="0">Stay on page</option></select></label>
-</div><div data-panel="Widgets" hidden><div class="fields"><label>Left widget<select id="left6"><option value="0">Up next</option><option value="1">Focus minutes</option><option value="2">India time</option><option value="3">London time</option></select></label>
+</details></div><div data-panel="Widgets" hidden><div class="fields"><label>Left widget<select id="left6"><option value="0">Up next</option><option value="1">Focus minutes</option><option value="2">India time</option><option value="3">London time</option></select></label>
 <label>Right widget<select id="widget"><option value="0">Sunrise / sunset</option><option value="1">Daily progress</option><option value="2">Habits</option><option value="3">Work countdown</option><option value="4">Rent tracker</option><option value="5">Focus minutes today</option><option value="6">PC status</option><option value="7">Next iqamah</option></select></label>
 </div><section id="rent4" hidden><h3>Fortnightly rent</h3><div class="fields">
 <label>Paid through<input type="date" id="rentPaid"></label><label>Fortnightly AUD<input type="number" min="1" max="99999" id="rentCost"></label></div>
@@ -162,14 +169,17 @@ function drawHighlights(){
  const line=document.createElement('div'),jump=document.createElement('button'),dt=date(day)
  line.className='row';jump.className='plain jump'
  jump.innerHTML='<time>'+dt.getDate()+'<small>'+dt.toLocaleDateString('en-AU',{month:'short'})+'</small></time><span><b>'+escapeText(e.name)+'</b><small>'+fmt(e.start)+' · '+(days===0?'Today':days===1?'Tomorrow':'In '+days+' days')+'</small></span>'
- jump.onclick=()=>{select(day);$('list').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ jump.onclick=()=>{select(day);location.hash='plan';$('list').scrollIntoView({block:'nearest',behavior:'smooth'})}
  line.append(jump,rankMenu(k,e));box.append(line)
  }
  box.scrollTop=prev
 }
 function draw(){week();habits();
  const n=now(),time=n.getHours()*60+n.getMinutes(),d=date(selected),y=month.getFullYear(),m=month.getMonth()
- $('clock').textContent=fmt(pad(n.getHours())+':'+pad(n.getMinutes()))
+ const evt=rows(today).find(([,e])=>!e.done?.[today]&&mins(e.end||e.start)>time)?.[1]
+ $('hello125').textContent='Good '+(time<720?'morning':time<1080?'afternoon':'evening')
+ $('nextLine').textContent=evt?(mins(evt.start)<=time?'Now · ':'Up next · ')+evt.name+'  ·  '+fmt(evt.start):n.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'})+'  ·  No more events today'
+ $('clock').textContent='Sydney  ·  '+fmt(pad(n.getHours())+':'+pad(n.getMinutes()))
  $('monthName').textContent=month.toLocaleString('en-AU',{month:'long',year:'numeric'})
  $('heading').textContent=selected===today?'TODAY':'DAILY SCHEDULE'
  $('dateTitle').textContent=d.toLocaleString('en-AU',{weekday:'long',month:'short',day:'numeric'})
@@ -241,8 +251,8 @@ for(let [offset,d] of [[0,day],[1440,iso(tomorrow)]])for(let [k,e] of rows(d))if
 },3000)
 let meta={},paired=[],initialized=false,customizing=false
 if(typeof document.querySelectorAll==='function'){
- $('goldenPreset').onclick=()=>{
- for(const [k,v] of Object.entries({scenery:0,face:2,skyChoice:3,left6:0,widget:7,digitalWorld:1}))$(k).value=String(v)
+ $('goldenPreset').onclick=()=>{wallIndex=0;
+ for(const [k,v] of Object.entries({wallHome:8,scenery:0,face:2,skyChoice:3,left6:0,widget:7,digitalWorld:1}))$(k).value=String(v)
  $('goldenHome').checked=true;$('reverse').checked=false;$('prefs').oninput()
  }
  const tabButtons=document.querySelectorAll('#nav9 button')
@@ -251,9 +261,9 @@ if(typeof document.querySelectorAll==='function'){
  for(const p of document.querySelectorAll('#prefs [data-panel]'))p.hidden=p.dataset.panel!==name
  }
  for(const b of tabButtons)b.onclick=()=>selectPanel(b.dataset.category)
- $('prefs').addEventListener('invalid',e=>{const p=e.target.closest('[data-panel]');if(p)selectPanel(p.dataset.panel)},true)
+ $('prefs').addEventListener('invalid',e=>{if(e.target.closest('details'))e.target.closest('details').open=true;const p=e.target.closest('[data-panel]');if(p)selectPanel(p.dataset.panel)},true)
 }
-const prefNames=["goldenHome","digitalWorld","Fajr","Dhuhr","Asr","Maghrib","Isha","early122","sunset122","laptop122","work6","start6","jobScene","jobWidget","customDim","dimStart","dimEnd","left6","music5","scenery", "brief4", "bigFocus", "dim4", "rentPaid", "rentCost", "dawn4", "work4", "sea4", "city4", "space4",'face','themeChoice','skyChoice','widget','idle','finish','bed','wake','lateBed','lateWake','motion','reverse','deep','alerts','bedside']
+const wallKeys=["wallHome", "wallPlan", "wallFocus", "wallPrayer", "wallMusic", "wallPC", "wallBed"],sectionNames=["Home", "Planner", "Focus", "Prayer", "Media", "Monitor", "Bedside"];let wallIndex=0;const prefNames=[...wallKeys,"goldenHome","digitalWorld","Fajr","Dhuhr","Asr","Maghrib","Isha","early122","sunset122","laptop122","work6","start6","jobScene","jobWidget","customDim","dimStart","dimEnd","left6","music5","scenery", "brief4", "bigFocus", "dim4", "rentPaid", "rentCost", "dawn4", "work4", "sea4", "city4", "space4",'face','themeChoice','skyChoice','widget','idle','finish','bed','wake','lateBed','lateWake','motion','reverse','deep','alerts','bedside']
 function config(){
  return Object.fromEntries(prefNames.map(id=>{let x=$(id);return [id,x.type==='checkbox'?+x.checked:['time','date'].includes(x.type)?x.value:+x.value]}))
 }
@@ -355,7 +365,7 @@ function mountScenes(){
  const b=document.createElement('button'),img=document.createElement('img')
  b.value=i;b.type='button';img.alt='';img.src=src
  b.append(img,$('scenery').options[i].text)
- b.onclick=()=>{$('scenery').value=i;if(i&&+$('face').value===3)$('face').value=0;$('prefs').oninput()}
+ b.onclick=()=>{wallIndex=0;if(!i)$('wallHome').value='8';$('scenery').value=i;if(i&&+$('face').value===3)$('face').value=0;$('prefs').oninput()}
  rail.append(b)
  })
  $('studio').addEventListener('close',()=>{++renderToken;cancelAnimationFrame(liveFrame)})
@@ -376,6 +386,8 @@ function preview(){
  if(art===5){art=3;sceneKeys.forEach((id,i)=>{if(hhmm>=v[id])art=[1,4,2,0,3][i]})}
  $('sceneHint').textContent=(v.scenery===5?'Now showing '+$('scenery').options[art].text+'. ':'')+(art===4||art===2?'This scene has its own clock layout.':'')+(v.face===3?' Classic overrides scenery.':'')
  if(typeof document!=='undefined'&&document.createElement)Array.from($('sceneRail').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(+b.value===art&&v.face!==3)))
+ syncWalls(v)
+ if(wallIndex||v.wallHome<8&&art===0&&v.goldenHome&&v.face!==3){photoPreview(g,v,token);return}
  if(art>=6&&v.face!==3){drawSix(g,art,0,v.face);extraWidgets(g,v);playScene(art,v.motion,v);return}
  if(art&&v.face!==3){
  const img=new Image();img.onload=()=>{if(token===renderToken){g.drawImage(img,0,0,800,480);extraWidgets(g,v);playScene(art,v.motion,v)}};img.src=samples[art];return
@@ -492,6 +504,9 @@ if(p!==1){arc(729,418,26,2,1,soft+'66');line(714,421,744,421,w,2);g.beginPath();
  playScene(0,v.motion,v)
 }
 function status(){
+ const live=paired.map(id=>meta._qtPresence?.[id]).filter(d=>d&&Math.abs(Date.now()+clockDelta-d.seen)<150000)
+ const state=!paired.length?'No paired displays':live.length?(live.length>1?live.length+' online':'Online')+' · Build '+live[0].build:'Offline'
+ $('badge125').textContent=$('devicesLive').textContent=state
  $('health').replaceChildren()
  if(!paired.length)$('health').textContent='No paired displays. Open Displays to pair one.'
  for(const id of paired){
@@ -504,13 +519,14 @@ function status(){
 }
 function hydrate(){
  const v=meta._qtStudio
+ if(!customizing)for(const k of wallKeys)if(v?.[k]==null)$(k).value=$(k).defaultValue;
  if(v&&!customizing)for(const id of prefNames){
  const x=$(id);if(v[id]!=null){if(x.type==='checkbox')x.checked=!!v[id];else x.value=id==='rentCost'&&v[id]===0?'':v[id]}
  }
  initialized=true;status();habits()
  if($('studio').open)preview()
 }
-$('openStudio').onclick=()=>{customizing=false;hydrate();$('studio').showModal();preview()}
+$('openStudio').onclick=()=>{customizing=false;$('applied').textContent='';hydrate();$('studio').showModal();preview()}
 $('stClose').onclick=()=>$('studio').close()
 $('prefs').oninput=()=>{customizing=true;status();preview();$('applied').textContent='Unsaved changes'}
 async function writeStudio(path,value,target){
@@ -554,7 +570,7 @@ function habits(){
  root.append(b)
  }
 }
-setInterval(()=>{if(initialized&&$('studio').open)status()},15000)
+setInterval(()=>{if(initialized)status()},15000)
 
 function week(){
  let start=date(selected);start.setDate(start.getDate()-(start.getDay()+6)%7)
@@ -567,35 +583,39 @@ function week(){
  if(f?.day===d&&f.minutes>=25&&['start','resume'].includes(f.action))work+=Math.min(f.seconds,Math.max(0,Math.floor((Date.now()+clockDelta-f.at)/1000)))
  let b=document.createElement('button');b.className=d===selected?'current':''
  b.innerHTML=['Mo','Tu','We','Th','Fr','Sa','Su'][j]+' '+start.getDate()+'<span style="background:linear-gradient(to top,var(--accent) '+(n?100*k/n:0)+'%,var(--line) 0)"></span>'+k+'/'+n
- b.onclick=()=>select(d);$('chart').append(b);start.setDate(start.getDate()+1)
+ b.onclick=()=>{select(d);location.hash='plan'};$('chart').append(b);start.setDate(start.getDate()+1)
  }
  $('hours').textContent='Web Focus this week · '+Math.floor(work/3600)+' h '+Math.floor(work/60%60)+' min'
  $('weekTotal').textContent=done+' of '+total+' complete'
 }
-let focusState=null,clockDelta=0,pairedCount=0,posting=false,focusLoaded=false
+let draftExtra=0,focusState=null,clockDelta=0,pairedCount=0,posting=false,focusLoaded=false
 function secondsLeft(){
- if(!focusState)return Number($('length').value)*60
+ if(!focusState)return (Number($('length').value)+draftExtra)*60
  const {at,action,seconds}=focusState
  return Math.max(0,Math.ceil(seconds-(['start','resume'].includes(action)?Math.max(0,Date.now()+clockDelta-at)/1000:0)))
 }
 function displayFocus(){
  const seconds=secondsLeft(),running=seconds>0&&['start','resume'].includes(focusState?.action)
  $('timer').textContent=pad(Math.floor(seconds/60))+':'+pad(seconds%60)
+ $('quickTime').textContent=$('timer').textContent
+ for(const n of [10,30])$('add'+n).disabled=posting||!focusLoaded||!connected||(+ $('length').value+(seconds&&focusState?focusState.extra||0:draftExtra)+n>180)
  $('startFocus').textContent=running?'Pause':focusState?.action==='pause'&&seconds?'Resume':'Start'
  $('length').disabled=posting||running||focusState?.action==='pause'
  $('startFocus').disabled=$('resetFocus').disabled=posting||!focusLoaded||!connected
  $('focusNote').textContent=!connected?'Waiting for connection':!focusLoaded?'Loading…':!pairedCount?'Pair a screen under Displays for timer sync.':(seconds===0?'Complete · ':'')+'Paired display sync · Requires build 110 or newer.'
 }
 function readFocus(command){
- focusLoaded=true
+ focusLoaded=true;draftExtra=0
  focusState=command&&[5,15,25,50].includes(command.minutes)&&Number.isFinite(command.at)&&Number.isFinite(command.seconds)&&['start','resume','pause','reset'].includes(command.action)?command:null
  if(focusState)$('length').value=String(focusState.minutes)
  displayFocus()
 }
-async function sendFocus(action){
+async function sendFocus(action,add=0){
  if(!connected||!ref||posting||!focusLoaded)return
  const minutes=Number($('length').value)
- const seconds=['start','reset'].includes(action)?minutes*60:secondsLeft()
+ const extra=action==='reset'?0:action==='start'?draftExtra:(focusState?.extra||0)+add
+ if(minutes+extra>180)return
+ const seconds=['start','reset'].includes(action)?(minutes+extra)*60:secondsLeft()+add*60
  posting=true;displayFocus()
  try{
  const prev=meta._qtFocus,history={...(prev?.history||{})}
@@ -604,15 +624,120 @@ async function sendFocus(action){
  history[prev.day]=(history[prev.day]||0)+spent
  }
  for(let key of Object.keys(history).sort().reverse().slice(56))delete history[key]
- await ref.child('_qtFocus').set({action,seconds,minutes,day:today,history,at:firebase.database.ServerValue.TIMESTAMP})
- notify(action==='start'?minutes+' min timer started':action==='resume'?'Timer resumed':action==='pause'?'Timer paused':'Timer reset')
+ await ref.child('_qtFocus').set({action,seconds,minutes,extra,day:today,history,at:firebase.database.ServerValue.TIMESTAMP})
+ notify(add?add+' minutes added':action==='start'?(minutes+extra)+' min timer started':action==='resume'?'Timer resumed':action==='pause'?'Timer paused':'Timer reset')
  }catch{notify('Timer sync failed. Check your Firebase access.')}
  finally{posting=false;displayFocus()}
 }
 $('startFocus').onclick=()=>sendFocus($('startFocus').textContent.toLowerCase())
 $('resetFocus').onclick=()=>sendFocus('reset')
-$('length').onchange=()=>{focusState=null;displayFocus()}
+$('length').onchange=()=>{draftExtra=0;focusState=null;displayFocus()}
+for(const n of [10,30])$('add'+n).onclick=()=>{
+ if(!focusState||!secondsLeft()||focusState.action==='reset'){focusState=null;draftExtra+=n;displayFocus();return}
+ sendFocus(focusState.action==='pause'?'pause':'resume',n)
+}
 setInterval(displayFocus,500)
+
+const routes125={home:'Overview',world:'World clocks',plan:'Planner',focus:'Focus',devices:'Devices'}
+function cities125(){
+ const stamp=new Date(Date.now()+clockDelta)
+ ;['Australia/Sydney','Asia/Kolkata','Europe/London','Europe/Berlin'].forEach((timeZone,i)=>{
+ $('tz'+i).textContent=stamp.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',timeZone})
+ $('day'+i).textContent=stamp.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone})
+ })
+}
+$('worldPrefs').onclick=()=>{wallIndex=0;open125('Home');$('advanced125').open=true;$('digitalWorld').scrollIntoView({block:'center'})}
+setInterval(()=>{if(!$('world125').hidden)cities125()},5000)
+function route125(){
+ cities125()
+ const key=location.hash.slice(1),page=Object.hasOwn(routes125,key)?key:'home'
+ document.body.dataset.view=page
+ $('pageTitle').textContent=routes125[page]
+ for(const a of document.querySelectorAll('[data-view125]'))a.classList.toggle('selected',a.dataset.view125===page)
+ for(const [id,visible] of Object.entries({world125:'world',calendar125:'plan',schedule125:'home plan',side125:'home focus',pom:'focus',overviewFocus:'home',prayerLink:'home',devicePanel:'devices',panorama:'home plan',weekly125:'focus plan',highlights:'home plan'}))$(id).hidden=!visible.split(' ').includes(page)
+ if(page==='plan'){$('schedule125').append($('weekly125'));$('calendar125').append($('highlights'))}
+ else $('side125').append($('highlights'),$('weekly125'))
+ if(page==='home'&&selected!==today)select(today)
+ window.scrollTo(0,0)
+}
+function open125(tab){
+ $('openStudio').click()
+ document.querySelector('#nav9 [data-category="'+tab+'"]').click()
+}
+$('show125').onclick=()=>open125('Home')
+$('openPC').onclick=()=>open125('PC')
+$('pair125').onclick=()=>$('manage').click()
+$('deskState').onclick=()=>location.hash='devices'
+$('quickFocus').onclick=()=>location.hash='focus'
+for(const [id,output,send,key] of [['bl125','bval','sendB','brightness'],['vol125','vval','sendV','volume']]){
+ $(id).oninput=()=>$(output).textContent=$(id).value+'%'
+ $(send).onclick=async()=>{
+ if(!paired.length){$('controlNote').textContent='Pair a display first.';return}
+ $(send).disabled=true
+ if(await writeStudio('_qtStudio/remote125',{at:firebase.database.ServerValue.TIMESTAMP,[key]:+$(id).value},'controlNote'))$('controlNote').textContent='Sent '+key+' request. Allow a minute before sending another.'
+ $(send).disabled=false
+ }
+}
+function syncWalls(v){
+ $('wallName').textContent=sectionNames[wallIndex]+' background'
+ const active=wallIndex||v.scenery===0&&v.goldenHome&&v.face!==3
+ for(const b of document.querySelectorAll('[data-section125]'))b.setAttribute('aria-pressed',String(+b.dataset.section125===wallIndex))
+ for(const b of document.querySelectorAll('[data-art125]'))b.setAttribute('aria-pressed',String(!!active&&+b.dataset.art125===v[wallKeys[wallIndex]]))
+}
+for(const b of document.querySelectorAll('[data-section125]'))b.onclick=()=>{
+ wallIndex=+b.dataset.section125
+ document.querySelector('#nav9 button').click()
+ preview()
+}
+for(const b of document.querySelectorAll('[data-art125]'))b.onclick=()=>{
+ $(wallKeys[wallIndex]).value=b.dataset.art125
+ if(!wallIndex){$('scenery').value=0;$('goldenHome').checked=true;if(+$('face').value===3)$('face').value=0}
+ $('prefs').oninput()
+}
+$('scenery').onchange=()=>{wallIndex=0;preview()}
+function photoPreview(g,v,token){
+ const ix=wallIndex,id=v[wallKeys[ix]],im=new Image()
+ im.onload=()=>{
+ if(token!==renderToken)return
+ g.save()
+ g.drawImage(im,0,0,800,480)
+ const box=(x,y,w,h,col='#051b2ed4')=>{g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,17);g.fill()}
+ const t=(label,x,y,size=24,color='white',align='left')=>{g.fillStyle=color;g.font='bold '+size+'px system-ui';g.textAlign=align;g.textBaseline='middle';g.fillText(label,x,y)}
+ const mid=(label,x,y,size,color)=>t(label,x,y,size,color,'center'),mint='#91f6d6'
+ const shade=g.createLinearGradient(0,0,0,470);shade.addColorStop(0,'#001428bb');shade.addColorStop(.53,'#00142822');shade.addColorStop(1,'#00142899')
+ g.fillStyle=shade;g.fillRect(0,0,800,480)
+ if(ix&&ix!==6)t('‹    '+['','Planner','Focus','Parramatta Mosque','Playing on laptop','System monitor'][ix],36,36)
+ if(ix===0){
+ t('SYDNEY     ·     SATURDAY',35,36,20);t('24°   Clear',630,36,20)
+ if(v.face===1){g.strokeStyle='white';g.lineWidth=6;g.beginPath();g.arc(170,189,105,0,7);g.stroke();g.beginPath();g.moveTo(112,150);g.lineTo(170,189);g.lineTo(240,144);g.stroke()}else{
+ if(v.face===2){box(30,85,185,145);box(228,85,185,145)}
+ t(v.face===2?'10   10':'10:10',51,158,111);t('AM',435,194)}
+ box(12,366,776,106);t('UP NEXT',36,396,17,mint);t('Team call',36,438,27);t('SUNSET',540,396,17,mint);t('8:09 PM',540,438,27)
+ }else if(ix===1){
+ box(14,72,340,386);box(364,72,422,386);mid('January 2027',184,111);mid('Saturday, 2 January',575,111)
+ ;['Mo','Tu','We','Th','Fr','Sa','Su'].forEach((x,i)=>mid(x,45+46*i,165,16,mint))
+ for(let i=1;i<=31;i++){let k=i+3,x=45+46*(k%7),y=211+45*Math.floor(k/7);if(i===2)box(x-20,y-20,40,40,'#007a70');mid(i,x,y,19)}
+ ;['09:00    Morning walk','11:30    Project review','14:00    Deep work'].forEach((x,i)=>t(x,398,185+i*72,23))
+ }else if(ix===2){
+ g.strokeStyle=mint;g.lineWidth=7;g.beginPath();g.arc(205,220,150,0,7);g.stroke();box(420,173,361,283)
+ mid('READY',205,162,17,mint);mid('25:00',205,229,67);mid('Focus   25 min',205,296,19)
+ t('Session length',447,205,21);['25 min','50 min','Short  5','Long  15','+10 min','+30 min','Reset','Start'].forEach((x,i)=>{let X=i>5?35+177*(i-6):436+i%2*173,Y=i>5?388:[232,296,388][Math.floor(i/2)];box(X,Y,155,55,[0,4,5,7].includes(i)?'#00776f':'#061b2b');mid(x,X+77,Y+27,20)})
+ }else if(ix===3){
+ box(18,100,357,159);t('NEXT IQAMAH',39,143,18,mint);t('Maghrib',39,203,34);box(15,300,770,130)
+ ;['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach((x,i)=>{mid(x,93+i*154,345,21);mid('—',93+i*154,391,22,mint)})
+ }else if(ix===4){
+ t('Coastal drive',33,107,36);t('Windows companion',34,150,22);box(52,305,696,6,mint);box(294,349,210,72);mid('‹‹       −10s       Ⅱ       +10s       ››',400,386,30)
+ }else if(ix===5){
+ ;['CPU','GPU','RAM'].forEach((x,i)=>{box(16+i*259,87,242,157);t(x,41+i*259,133,21,mint);t('—',41+i*259,199,32)})
+ box(16,275,768,185);t('ESP32-S3    /    FREE SPACE',37,312,19,mint);['Heap','PSRAM','App slot'].forEach((x,i)=>{t(x,42,355+i*38,18);box(206,351+i*38,495,6,'#38596b')})
+ }else{mid('SYDNEY    /    QUIET HOURS',400,105,21,'#ffdaa4');mid('10:10',400,215,112,'#ffdaa4');mid('Double-tap to wake',400,410,20)}
+ g.restore()
+ }
+ im.onerror=()=>{if(token===renderToken)$('sceneHint').textContent='Could not load this preview. Refresh to retry.'}
+ im.src='art/'+(id===8?'harbour':id)+'.jpg'
+}
+addEventListener('hashchange',route125)
+route125()
 
 async function cloud(){
  $('auth').innerHTML='<p>Checking your Google account…</p><a href="./">Back to sign in</a><p id="error"></p>';$('auth').showModal()
