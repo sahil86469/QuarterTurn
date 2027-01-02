@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuarterTurn display</title>
+<style>
+@font-face{font-family:QT;font-weight:300;src:url(fonts/Light.woff2)}
+@font-face{font-family:QT;font-weight:500;src:url(fonts/Medium.woff2)}
+@font-face{font-family:QT;font-weight:600;src:url(fonts/SemiBold.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1116);--ink:light-dark(#14222b,#eef4f6);--mut:light-dark(#52646e,#a2b3bc);--sel:light-dark(#14222b,#eef4f6);--on:light-dark(#fff,#0b1116);
+--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.05 27%,1.012 34%,.995 42%,1);--out:cubic-bezier(.22,1,.36,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 QT,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffb35c;outline-offset:3px}
+#case{width:min(100%,1040px,calc((100svh - 190px)*1.64));min-width:min(100%,320px);padding:clamp(7px,1.3vw,14px);background:#090c0f;border-radius:clamp(18px,3.4vw,38px)}
+#fit{position:relative;aspect-ratio:5/3;overflow:hidden;border-radius:clamp(11px,2.2vw,25px);background:#000}
+#stage{position:absolute;left:0;top:0;width:800px;height:480px;transform-origin:0 0;color:#fff;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;line-height:1.2}
+#nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#nav button{min-height:44px;padding:0 16px;border-radius:22px;color:var(--mut);font-size:16px;transition:background .3s,color .3s}
+#nav button[aria-current=true]{background:var(--sel);color:var(--on)}
+#tip{min-height:48px;max-width:60ch;text-align:center;color:var(--mut);text-wrap:balance}
+/* screens */
+.scr,.bg,.ui{position:absolute;inset:0}.scr{visibility:hidden;overflow:hidden;will-change:transform;pointer-events:none}.scr.live{visibility:visible}.scr.cur{pointer-events:auto}
+.bg{inset:0 -20px;background-size:cover;background-position:center;}
+.a{position:absolute}.k{font-size:18px;color:#ffffffc8}.b{font-weight:600}
+.back{position:absolute;left:14px;top:10px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;z-index:3;transition:background .2s,transform .35s var(--out)}
+.back:active{background:#ffffff26;transform:scale(.9)}
+.btn{height:68px;border-radius:34px;font-size:23px;font-weight:600;background:#22170dcc;transition:transform .35s var(--out),background .25s,opacity .25s}
+.btn:active,.tap:active{transform:scale(.95)}.tap{transition:transform .35s var(--out)}
+.roll{display:inline-flex;line-height:1}.roll>span{position:relative;display:inline-block}.roll i{font-style:normal;display:block}.roll i.old{position:absolute;inset:0}
+.sw{display:block;transition:none}
+/* clocks */
+#cBg>div,.cf{position:absolute;inset:0}#cBg>.off{visibility:hidden}.cf{transition:opacity .4s,transform .7s var(--out),visibility 0s}
+.cf.off{opacity:0;visibility:hidden;transition:opacity .25s,transform .4s var(--out),visibility 0s .4s}.cf.off{transform:translateY(22px)}
+#ctabs{left:40px;width:720px;bottom:16px;height:56px;border-radius:28px;background:#0a1119d9;display:flex}#ctabs button{flex:1;position:relative;font-size:20px;font-weight:600;transition:color .3s}#ctabs button[aria-pressed=true]{color:#10202b}
+#cind{position:absolute;left:4px;top:4px;width:140px;height:48px;border-radius:24px;background:#fff;transition:transform .55s var(--spring)}
+.city{position:absolute;top:0;width:201px;height:480px;padding:66px 0 0 22px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;background:#0b1620}.city>*{position:relative}.city .ph{position:absolute;inset:0 0 14px;background-size:cover;background-position:50% 100%}.city .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(#04142f99,#04142f4d 44%,#04142f00 60%,#0b162000 84%,#0b1620)}
+.fl{position:absolute;font-weight:600}.fl>div{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#1d2730}.fl b{padding-right:var(--p);position:absolute;left:0;right:0;height:200%;display:grid;place-items:center}
+.fl .u{top:0;border-radius:var(--r) var(--r) 0 0;background:#25313b;transform-origin:50% 100%}.fl .d{bottom:0;border-radius:0 0 var(--r) var(--r);transform-origin:50% 0;box-shadow:inset 0 2px #0a1016}.fl .u b{top:0}.fl .d b{bottom:0}.fl .mv{backface-visibility:hidden;z-index:2}
+#clk[data-f="4"] .back path{stroke:#22303a}
+#dots{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:8px;opacity:0;transition:opacity .5s;pointer-events:none;z-index:5}
+#dots.show{opacity:1;transition-duration:.15s}#dots i{width:8px;height:8px;border-radius:4px;background:#ffffff80;transition:width .4s var(--out),background .3s}#dots i.on{width:24px;background:#fff}
+/* planner */
+.row{position:absolute;left:0;right:0;height:72px;display:flex;align-items:center;width:100%;text-align:left;transition:transform .6s var(--out)}
+.row>*{transition:opacity .45s}.row.done>:not(.tick){opacity:.55}
+.tick{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff90;position:relative;display:grid;place-items:center}
+.tick:before{content:"";position:absolute;inset:0;border-radius:50%;background:#fff;transform:scale(0);transition:transform .5s var(--spring)}.done .tick:before{transform:none}
+.tick path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .1s ease-out}.done .tick path{stroke-dashoffset:0}.tick svg{position:relative}
+.face{position:absolute;inset:0;transition:opacity .35s,transform .55s var(--out)}.face.off{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s,transform .4s var(--out),visibility 0s .2s}
+#list.off{transform:translateX(28px)}#cal.off{transform:scale(.94)}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);align-content:start;text-align:center;font-size:23px}#cal span{height:56px;display:grid;place-items:center}#cal .now{background:#fff;color:#10232f;font-weight:600;border-radius:50%;width:52px;height:52px;place-self:center}
+/* focus */
+.pane{position:absolute;inset:0;transition:opacity .35s .08s,transform .55s var(--out)}.pane.off{opacity:0;transform:translateY(18px);pointer-events:none;visibility:hidden;transition:opacity .15s,transform .3s,visibility 0s .15s}
+.len[aria-pressed=true]{background:#fff;color:#24170c}
+.pulse{animation:pulse 1.5s var(--out)}@keyframes pulse{0%{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.25)}}
+/* prayer */
+#pill{width:144px;height:112px;border-radius:22px;background:#ffd08f;transition:transform .7s var(--spring)}
+.pr{position:absolute;top:0;width:144px;height:112px;text-align:left;padding:17px 0 0 18px;transition:color .3s}.pr.past{color:#ffffffa8}.pr.on{color:#14242a}
+/* media */
+.cv{position:absolute;inset:0;background-size:cover;background-position:30% center;transition:opacity .6s}
+#art{transition:transform .7s var(--spring)}.paused #art{transform:scale(.9)}
+.pp i{position:absolute;top:0;bottom:0;width:51%;background:#1c1512;transition:clip-path .35s var(--out)}
+.pp i:first-child{left:0;clip-path:polygon(0 0,66% 0,66% 100%,0 100%)}.pp i:last-child{right:0;clip-path:polygon(34% 0,100% 0,100% 100%,34% 100%)}
+.paused .pp i:first-child{clip-path:polygon(12% 0,101% 25%,101% 75%,12% 100%)}.paused .pp i:last-child{clip-path:polygon(0 25%,100% 50%,100% 50%,0 75%)}
+.fill{height:100%;border-radius:5px;background:#fff;transform-origin:0 50%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+@media(max-width:600px){#nav button{padding:0 12px}}
+</style></head><body>
+<div id="case"><div id="fit"><div id="stage" aria-label="QuarterTurn touch display">
+
+<section class="scr" aria-label="Home"><div class="bg" style="background:#0a1628"><div class="a" style="left:20px;right:20px;top:82px;height:312px;background:url(art/harbour.jpg) center/100% 100%"></div><div class="a" style="left:0;width:20.5px;top:82px;height:312px;background:url(art/harbour.jpg) 0 0/800px 312px;transform:scaleX(-1)"></div><div class="a" style="right:0;width:20.5px;top:82px;height:312px;background:url(art/harbour.jpg) 100% 0/800px 312px;transform:scaleX(-1)"></div><div class="a" style="inset:0;background:linear-gradient(#0b1b3d 17%,#0b1b3d00 52%,#0a162800 60%,#0a1628 82%)"></div></div>
+<div class="ui"><div class="a" id="hDate" style="left:36px;top:27px;font-size:22px"></div><div class="a" style="right:36px;top:27px;font-size:22px">24° Clear</div>
+<button class="a b tap" id="hClock" aria-label="Open clocks" style="left:30px;top:58px;font-size:156px;letter-spacing:-7px;display:flex;align-items:baseline;line-height:1.2"><span class="roll" id="hTime"></span><span id="hAm" style="font-size:32px;letter-spacing:0;margin-left:20px;font-weight:500"></span></button>
+<button class="a tap" id="hNext" style="left:36px;bottom:22px;text-align:left;max-width:440px"><span class="k sw" id="hIn" style="color:#ffc98a"></span><span class="b sw" id="hName" style="font-size:36px;letter-spacing:-.6px;margin-top:3px"></span></button>
+<div class="a" style="right:36px;bottom:26px;display:flex;gap:38px"><div><div class="k">Sunset</div><div class="b" style="font-size:27px;margin-top:5px">8:09</div></div><div><div class="k">Done today</div><div class="b" style="font-size:27px;margin-top:5px"><span class="roll" id="hDone"></span> of 5</div></div></div></div></section>
+
+<section class="scr" aria-label="Clock"><div class="bg" id="cBg" style="background:#0b1620"><div></div><div class="off" style="background:linear-gradient(#0a142299,#0a14224d 50%,#0a1422d9),url(art/6.jpg) center/cover"></div><div class="off" style="background:#0c1319"></div><div class="off" style="background:linear-gradient(#08182ac7,#08182ae0),url(art/0.jpg) center/cover"></div><div class="off" style="background:#f4efe4"></div></div>
+<div class="ui" id="clk" data-f="0">
+<div class="cf" id="cWorld"></div>
+<div class="cf off"><div class="a b" style="left:0;right:0;top:104px;display:flex;justify-content:center;align-items:baseline;font-size:214px;letter-spacing:-10px"><span class="roll" id="dT"></span><span style="margin-left:26px;width:92px;font-size:44px;letter-spacing:-1px"><span class="sw" id="dA" style="font-size:30px;letter-spacing:0"></span><span class="roll" id="dS"></span></span></div><div class="a" data-date style="left:0;right:0;top:344px;text-align:center;font-size:26px"></div><div class="a" style="left:0;right:0;top:30px;text-align:center;font-size:22px">Sydney</div></div>
+<div class="cf off"><div class="a" style="left:0;right:0;top:28px;text-align:center;font-size:22px" data-date></div><div class="fl" style="--r:24px;left:40px;top:98px;width:276px;height:264px;font-size:196px;letter-spacing:-8px;--p:8px"></div><div class="fl" style="--r:24px;left:330px;top:98px;width:276px;height:264px;font-size:196px;letter-spacing:-8px;--p:8px"></div><div class="fl" style="--r:16px;left:620px;top:230px;width:140px;height:132px;font-size:84px;letter-spacing:-3px;--p:3px"></div><div class="a b" id="flA" style="left:620px;width:140px;top:136px;text-align:center;font-size:44px"></div></div>
+<div class="cf off"><svg class="a" style="left:84px;top:34px" width="360" height="360" viewBox="-180 -180 360 360" stroke-linecap="round"><circle r="176" fill="#07131fb8"/><g id="aM" stroke="#fff"></g><line id="aH" y1="14" y2="-88" stroke="#fff" stroke-width="12"/><line id="aN" y1="18" y2="-136" stroke="#fff" stroke-width="7"/><line id="aS" y1="32" y2="-148" stroke="#ffb35c" stroke-width="3"/><circle r="8" fill="#ffb35c"/></svg><div class="a" style="left:500px;right:30px;top:128px"><div class="k" style="font-size:22px">Sydney</div><div class="b" style="font-size:50px;letter-spacing:-1.5px;margin-top:2px" data-clock></div><div data-date style="font-size:22px;margin-top:8px"></div><div class="sw" data-next style="font-size:22px;color:#ffc98a;margin-top:20px"></div></div></div>
+<div class="cf off" style="color:#22303a"><div class="a b" style="left:76px;top:82px;font-size:188px;letter-spacing:-8px;display:flex;align-items:baseline"><span class="roll" id="kT"></span><span id="kA" style="font-size:36px;letter-spacing:0;margin-left:22px"></span></div><div class="a" style="left:80px;right:80px;top:308px;border-top:2px solid #22303a;padding-top:18px;display:flex;justify-content:space-between;font-size:25px;font-weight:600"><span data-date></span><span data-next></span></div></div>
+<button class="back" aria-label="Back to Home"></button><div class="a" id="ctabs" role="group" aria-label="Clock screens"><div id="cind"></div></div></div></section>
+
+<section class="scr" aria-label="Planner"><div class="bg" style="background-image:linear-gradient(90deg,#08182a66 20%,#08182af2 48%),url(art/0.jpg)"></div>
+<div class="ui"><button class="back" aria-label="Back to Home"></button>
+<div class="a b" style="left:80px;top:24px;font-size:26px" data-clock></div><button class="a tap" id="pMonth" style="left:36px;top:80px;text-align:left" aria-label="Show month"><span class="b sw" id="pDay" style="font-size:26px"></span><span class="b sw" id="pNum" style="font-size:142px;letter-spacing:-7px;line-height:1;margin-left:-6px"></span><span class="sw" id="pMon" style="font-size:22px;margin-top:4px"></span></button>
+<div class="a" style="left:36px;bottom:30px;width:270px"><div class="k sw" id="pK"></div><div class="b sw" id="pIn" style="font-size:36px;letter-spacing:-.8px"></div></div>
+<div class="a" style="left:352px;right:32px;top:46px;height:388px"><div class="face" id="list"><div class="a b" id="nowLine" style="left:0;right:0;height:24px;display:flex;align-items:center;gap:10px;color:#ffc98a;font-size:18px;transition:transform .6s var(--out)"><span style="width:78px" id="nowT"></span><i style="flex:1;height:2px;background:#ffc98a"></i></div></div><div class="face off" id="cal"></div></div></div></section>
+
+<section class="scr" aria-label="Focus"><div class="bg" style="background-image:linear-gradient(90deg,#170f08d9,#170f0880 62%,#170f0859),url(art/7.jpg)"></div>
+<div class="ui"><button class="back" aria-label="Back to Home"></button>
+<div class="a b" style="right:36px;top:24px;font-size:26px" data-clock></div><svg class="a" style="left:40px;top:56px;overflow:visible" width="368" height="368"><g transform="rotate(-90 184 184)" fill="none" stroke-width="12"><circle cx="184" cy="184" r="172" stroke="#ffffff2e"/><circle id="fRing" cx="184" cy="184" r="172" stroke="#ffb35c" stroke-linecap="round"/></g></svg><div class="a" id="fPulse" style="left:40px;top:56px;width:368px;height:368px;border-radius:50%;border:4px solid #ffb35c;opacity:0"></div>
+<div class="a" style="left:40px;top:56px;width:368px;height:368px;display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="roll b" id="fTime" style="font-size:104px;letter-spacing:-4px"></span><span class="k sw" id="fSub" style="font-size:22px;margin-top:10px"></span></div>
+<div class="a" style="left:462px;right:36px;top:78px;bottom:48px">
+<div class="pane" id="fSet"><div class="b" style="font-size:34px;letter-spacing:-.8px">How long?</div><div id="lens" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px"></div><button class="btn a" id="fStart" style="left:0;right:0;bottom:0;height:78px;border-radius:39px;background:#fff;color:#24170c;font-size:27px">Start</button></div>
+<div class="pane off" id="fRun"><div class="k" style="font-size:20px">Working on</div><div class="b" style="font-size:42px;letter-spacing:-1px;margin-top:4px">ROS 2 study</div><div class="k sw" id="fEnd" style="font-size:20px;margin-top:10px"></div><div class="a" style="left:0;right:0;bottom:0"><button class="btn" id="fPause" style="width:100%;height:78px;border-radius:39px;background:#fff;color:#24170c;font-size:27px"><span class="sw" id="fPT">Pause</span></button><div style="display:flex;gap:12px;margin-top:12px"><button class="btn" id="fAdd" style="flex:1">+10 min</button><button class="btn" id="fReset" style="flex:1">Reset</button></div></div></div></div></div></section>
+
+<section class="scr" aria-label="Prayer"><div class="bg" style="background-image:linear-gradient(#04181fa6,#04181f26 45%,#04181ff2 74%),url(art/4.jpg)"></div>
+<div class="ui"><button class="back" aria-label="Back to Home"></button><div class="a b" style="left:80px;top:24px;font-size:27px"><span data-clock></span><span style="font-size:20px;font-weight:500;margin-left:18px">Parramatta Mosque · Demo</span></div>
+<div class="a" style="left:36px;top:92px"><div class="sw" id="yK" style="font-size:22px;color:#ffd08f"></div><div class="b sw" id="yN" style="font-size:86px;letter-spacing:-3.5px;line-height:1.08;margin-left:-4px"></div><div class="sw" id="yT" style="font-size:27px;margin-top:4px"></div></div>
+<div class="a" id="prs" style="left:24px;right:24px;bottom:26px;height:112px"><div class="a" id="pill"></div></div></div></section>
+
+<section class="scr" aria-label="Media"><div class="bg" style="overflow:hidden;background:#111"><div id="mBg" style="position:absolute;inset:-70px;filter:blur(36px) brightness(.46) saturate(1.2)"></div></div>
+<div class="ui" id="player"><button class="back" aria-label="Back to Home"></button><div class="a k" style="left:80px;top:29px;font-size:20px">Playing on laptop</div><div class="a b" style="right:36px;top:26px;font-size:24px" data-clock></div>
+<div class="a" id="art" style="left:36px;top:80px;width:288px;height:288px;border-radius:20px;overflow:hidden;box-shadow:0 16px 40px #0008"></div>
+<div class="a" style="left:364px;right:36px;top:84px"><div class="b sw" id="mT" style="font-size:48px;letter-spacing:-1.4px"></div><div class="sw" id="mA" style="font-size:25px;color:#ffffffd0;margin-top:3px"></div></div>
+<div class="a b" style="left:352px;right:24px;top:196px;height:92px;display:flex;justify-content:space-between;align-items:center;font-size:22px"><button class="tap mb" data-t="-1" aria-label="Previous track"></button><button class="tap mb" data-s="-10">−10s</button><button class="tap" id="mP" aria-label="Pause" style="width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center"><span class="pp" style="position:relative;width:32px;height:34px"><i></i><i></i></span></button><button class="tap mb" data-s="10">+10s</button><button class="tap mb" data-t="1" aria-label="Next track"></button></div>
+<div class="a" style="left:352px;right:24px;top:308px;height:60px;display:flex;align-items:center;gap:8px"><button class="tap mb b" data-v="-5" aria-label="Volume down" style="font-size:34px">−</button><div style="flex:1;height:8px;border-radius:5px;background:#ffffff38;overflow:hidden"><div class="fill" id="mV" style="transition:transform .4s var(--out)"></div></div><button class="tap mb b" data-v="5" aria-label="Volume up" style="font-size:34px">+</button><span class="b" id="mVt" style="font-size:20px;width:52px;text-align:right;margin-right:10px"></span></div>
+<div class="a" style="left:36px;right:36px;top:400px"><div style="height:10px;border-radius:5px;background:#ffffff38;overflow:hidden"><div class="fill" id="mF"></div></div><div style="display:flex;justify-content:space-between;font-size:20px;margin-top:10px"><span id="m1"></span><span id="m2"></span></div></div></div></section>
+
+<section class="scr" aria-label="Monitor"><div class="bg" style="background-image:linear-gradient(#070a1ee0,#070a1ecc),url(art/5.jpg)"></div>
+<div class="ui"><button class="back" aria-label="Back to Home"></button><div class="a b" style="left:80px;top:24px;font-size:26px">Laptop</div><div class="a b" style="right:36px;top:24px;font-size:26px" data-clock></div><div id="rings"></div>
+<div class="a" style="left:36px;right:36px;bottom:30px;border-top:1px solid #ffffff40;padding-top:18px;display:flex;justify-content:space-between;font-size:20px"><span class="k" style="font-size:20px">Clock memory free</span><span>Heap <b>142 KB</b></span><span>PSRAM <b>5.1 MB</b></span><span>App slot <b>1.2 MB</b></span></div></div></section>
+
+<section class="scr" aria-label="Bedside"><div class="bg" style="background-image:linear-gradient(#050207b8,#050207de),url(art/3.jpg)"></div>
+<div class="ui" id="bed"><div id="drift" style="position:absolute;inset:0;transition:transform 4s ease-in-out"><div class="a" style="left:0;right:0;top:112px;text-align:center;font-size:212px;font-weight:300;letter-spacing:-9px;color:#e8a468"><span class="roll" id="bTime"></span></div><div class="a sw" id="bMsg" style="left:0;right:0;bottom:62px;text-align:center;font-size:25px;color:#d39a69">Quiet until 8:30 AM</div></div></div></section>
+<div id="dots"></div></div></div></div>
+<div id="nav" role="group" aria-label="Screens"></div>
+<p id="tip" aria-live="polite"></p>
+<script>
+{
+const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)],stage=$('stage'),pad=n=>String(n).padStart(2,'0')
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),OUT='cubic-bezier(.22,1,.36,1)',clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+const names=['Home','Clock','Planner','Focus','Prayer','Media','Monitor','Bedside'],tips=['Swipe the display, or use the arrow keys. Tap the time for more clocks, or the next event to open the Planner. Events and weather are samples.','Choose World, Digital, Flip, Analogue or Classic on the display. On World, tap a city to see the time difference.','Tap an event to tick it off. Tap the big date to see the month.','Pick a length and press Start. Try Pause and +10 min while it runs.','Sample times only. Tap any prayer to preview it. Check the live timetable for today.','Play, skip and change the volume. Everything here is a sample track.','Rings move to each new reading. These are sample readings.','Double-tap to wake, just like the clock.']
+const scr=all('.scr'),bgs=scr.map(s=>s.querySelector('.bg')),uis=scr.map(s=>s.querySelector('.ui'))
+
+/* ---- small motion helpers ---- */
+const jobs=new Map()
+let raf=0,last=0
+const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+function loop(t){const dt=Math.min(.034,(t-last)/1000);last=t;raf=0
+ for(const [k,f] of [...jobs])if(f(dt,t)===false&&jobs.get(k)===f)jobs.delete(k)
+ if(jobs.size)raf=requestAnimationFrame(loop)}
+const run=(k,f)=>{jobs.set(k,f);kick()}
+function tween(key,from,to,ms,draw){if(calm.matches){draw(to);return}let t=0;run(key,dt=>{t+=dt*1000;const p=Math.min(1,t/ms);draw(from+(to-from)*(1-(1-p)**4));return p<1})}
+function swap(el,text){ // text leaves upward, new text settles in
+ if(el.textContent===text)return
+ const first=!el.textContent;el.textContent=text
+ if(!first&&!calm.matches)el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,easing:OUT})}
+function roll(el,text){ // only digits that change move
+ const old=el.dataset.v;if(old===text)return
+ el.dataset.v=text
+ if(!old||old.length!==text.length){el.innerHTML=[...text].map(c=>'<span><i>'+c+'</i></span>').join('');return}
+ ;[...text].forEach((c,i)=>{if(old[i]===c)return
+  const s=el.children[i];s.querySelector('.old')?.remove();const o=s.firstElementChild,n=document.createElement('i');n.textContent=c
+  o.className='old';s.prepend(n)
+  if(calm.matches){o.remove();return}
+  const opt={duration:420,easing:OUT}
+  n.animate([{transform:'translateY(38%)',opacity:0},{transform:'none',opacity:1}],opt)
+  o.animate([{transform:'none',opacity:1},{transform:'translateY(-38%)',opacity:0}],{...opt,fill:'forwards'}).onfinish=()=>o.remove()})}
+
+/* ---- swiping between screens ---- */
+let cur=0,nb=null,dir=1,t=0,vel=0,goal=0,queued=null,scale=1,dotTimer
+const N=names.length,wrap=i=>(i+N)%N
+function paint(){
+ scr.forEach((s,i)=>{const on=i===cur||i===nb;s.classList.toggle('live',on);s.classList.toggle('cur',i===cur&&nb==null);s.inert=!(i===cur&&nb==null);s.style.zIndex=i===nb?2:1})
+ // both screens slide as whole pictures: no blending, so the ESP32-S3 only has to copy pixels
+ const put=(i,x)=>scr[i].style.transform='translate3d('+x*800+'px,0,0)'
+ put(cur,-dir*t);if(nb!=null)put(nb,dir*(1-t))
+}
+function settle(){run('page',dt=>{
+ const n=Math.max(1,Math.round(dt/.004)),h=dt/n
+ for(let i=0;i<n;i++){vel+=(-210*(t-goal)-28*vel)*h;t+=vel*h}
+ if(Math.abs(t-goal)<.0012&&Math.abs(vel)<.02){land();return false}
+ paint()})}
+function land(){
+ const was=cur;if(goal===1&&nb!=null)cur=nb
+ nb=null;t=0;vel=0;goal=0;paint();if(was!==cur)entered()
+ if(queued!=null){const q=queued;queued=null;go(q)}}
+function go(i,d){
+ if(nb!=null){queued=i;return}
+ if(i===cur)return
+ nb=i;dir=d??(i>cur?1:-1);goal=1;vel=0;t=0;hooks[i]?.();mark(i)
+ if(calm.matches){tween('page',1,1,1,()=>0);land();return}
+ paint();settle()}
+function mark(i){all('#nav button').forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));all('#dots i').forEach((b,j)=>b.classList.toggle('on',i===j));swap($('tip'),tips[i])
+ clearTimeout(dotTimer);$('dots').classList.toggle('show',i!==1);dotTimer=setTimeout(()=>$('dots').classList.remove('show'),900)}
+function entered(){if(cur!==2)month(false);tick();sweep()}
+let p=null,block=0
+stage.addEventListener('pointerdown',e=>{if(e.button)return;p={x:e.clientX,y:e.clientY,base:nb!=null?-dir*t:0,on:false,lx:e.clientX,lt:e.timeStamp,v:0,id:e.pointerId}})
+addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return
+ const dx=e.clientX-p.x,dy=e.clientY-p.y
+ if(!p.on){if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy))return;p.on=true;p.x+=Math.sign(dx)*9;jobs.delete('page');p.base=nb!=null?-dir*t:0;stage.setPointerCapture(p.id)}
+ const pos=clamp(p.base+(e.clientX-p.x)/(800*scale),-1,1),gap=Math.max(1,e.timeStamp-p.lt)
+ p.v=p.v*.6+.4*(e.clientX-p.lx)/(800*scale)/gap*1000;p.lx=e.clientX;p.lt=e.timeStamp
+ const d=pos<0?1:-1,adj=nb==null||d!==dir&&pos!==0
+ if(adj){dir=d;nb=wrap(cur+d);hooks[nb]?.()}
+ t=Math.abs(pos);paint();mark(t>.5?nb:cur)})
+const up=e=>{if(!p||e.pointerId!==p.id)return;const q=p;p=null;if(!q.on)return
+ block=performance.now()+60;const fresh=e.timeStamp-q.lt<90?q.v:0;vel=-dir*fresh;goal=e.type==='pointerup'&&t+vel*.16>.35?1:0;mark(goal?nb:cur);settle()}
+addEventListener('pointerup',up);addEventListener('pointercancel',up)
+stage.addEventListener('click',e=>{if(performance.now()<block){e.stopPropagation();e.preventDefault()}},true)
+addEventListener('keydown',e=>{const u={ArrowDown:1,ArrowUp:-1}[e.key];if(u&&cur===1){e.preventDefault();pickFace((cf+u+5)%5);return}const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(wrap((queued??nb??cur)+d),d)}})
+$('nav').innerHTML=names.map(n=>'<button>'+n+'</button>').join('');all('#nav button').forEach((b,i)=>b.onclick=()=>go(i))
+$('dots').innerHTML='<i></i>'.repeat(N)
+all('.back').forEach(b=>{b.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';b.onclick=()=>go(0,-1)})
+const size=new ResizeObserver(()=>{scale=$('fit').clientWidth/800;stage.style.transform='scale('+scale+')'});size.observe($('fit'))
+
+/* ---- time, home and planner ---- */
+const parts=()=>{const o=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',hourCycle:'h23',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date()).map(x=>[x.type,x.value]));o.m=+o.hour*60+ +o.minute;return o}
+const c12=m=>(Math.floor(m/60)%12||12)+':'+pad(m%60),ap=m=>m%1440<720?'AM':'PM',span=m=>m<1?'now':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')
+const ev=[[540,'Morning walk','#e9a45a'],[690,'Project review','#6cb6f0'],[840,'Robotics lab','#6cb6f0'],[1170,'Dinner','#f08e9b'],[1260,'ROS 2 study','#a9a2f5']].map(([m,n,c])=>({m,n,c}))
+let now=parts();ev.forEach(e=>e.done=e.m<now.m)
+ev.forEach((e,i)=>{const b=document.createElement('button');b.className='row'+(e.done?' done':'');b.setAttribute('aria-pressed',String(e.done))
+ b.innerHTML='<span style="width:84px;font-size:23px">'+c12(e.m)+'</span><i style="width:5px;height:38px;border-radius:3px;background:'+e.c+';margin-right:16px"></i><span class="b" style="flex:1;font-size:26px">'+e.n+'</span><span class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10232f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>'
+ b.onclick=()=>{e.done=!e.done;b.classList.toggle('done',e.done);b.setAttribute('aria-pressed',String(e.done));tick()};e.el=b;$('list').append(b)})
+let mOpen=false
+function month(v){if(mOpen===v)return;mOpen=v;$('list').classList.toggle('off',v);$('cal').classList.toggle('off',!v);$('pMonth').setAttribute('aria-label',v?'Show day':'Show month')}
+$('pMonth').onclick=()=>month(!mOpen);$('hNext').onclick=()=>go(2);$('hClock').onclick=()=>go(1)
+function tick(){
+ now=parts();const n=c12(now.m)
+ swap($('hDate'),now.weekday+' '+now.day+' '+now.month);roll($('hTime'),n);roll($('bTime'),n);$('hAm').textContent=ap(now.m);all('[data-clock]').forEach(e=>e.textContent=n+' '+ap(now.m))
+ roll($('hDone'),String(ev.filter(e=>e.done).length))
+ const nx=ev.find(e=>!e.done&&e.m>=now.m),w=nx?nx.m-now.m:0
+ swap($('hIn'),nx?(w?'Next, in '+span(w):'Starting now'):'Today');swap($('hName'),nx?nx.n+' at '+c12(nx.m):'Nothing else planned')
+ swap($('pDay'),now.weekday);swap($('pNum'),now.day);swap($('pMon'),now.month+' ›');swap($('pK'),nx?nx.n+(w?' in':' starts'):'Rest of today');swap($('pIn'),nx?span(w):'Free')
+ all('[data-date]').forEach(e=>swap(e,now.weekday+' '+now.day+' '+now.month));all('[data-next]').forEach(e=>swap(e,nx?nx.n+' at '+c12(nx.m):'Nothing else today'))
+ const at=ev.filter(e=>e.m<now.m).length;ev.forEach((e,i)=>e.el.style.transform='translateY('+(i*72+(i>=at?24:0))+'px)');$('nowLine').style.transform='translateY('+at*72+'px)';$('nowT').textContent=n
+ const mi=new Date(now.month+' 1 '+now.year),len=new Date(mi.getFullYear(),mi.getMonth()+1,0).getDate(),key=now.month+now.day
+ if($('cal').dataset.k!==key){$('cal').dataset.k=key;$('cal').innerHTML=[...'MTWTFSS'].map(d=>'<span class="k" style="height:40px">'+d+'</span>').join('')+'<span></span>'.repeat((mi.getDay()+6)%7)+Array.from({length:len},(_,i)=>'<span'+(i+1==now.day?' class="now"':'')+'>'+(i+1)+'</span>').join('')}
+ $('drift').style.transform='translate('+[0,5,-4,3,-6][now.m%5]+'px,'+[0,-4,3,5,-2][now.m%5]+'px)';pray()}
+
+/* ---- clocks ---- */
+let cf=0
+const cities=[['Sydney','Australia/Sydney',8],['Hyderabad','Asia/Kolkata',9],['London','Europe/London',10],['Berlin','Europe/Berlin',11]]
+$('cWorld').innerHTML=cities.map((c,i)=>'<button class="city" style="left:'+i*200+'px"><span class="ph" style="background-image:url(art/'+c[2]+'.jpg)"></span><span class="sw" style="font-size:25px">'+c[0]+'</span><span class="b sw" style="font-size:62px;letter-spacing:-3px;margin:8px 0 10px -2px"><span class="roll ct"></span></span><span class="cd sw" style="font-size:25px"></span></button>').join('')
+let more=null,mt // tapping a city swaps AM/PM for the time difference, then it returns
+all('.city').forEach((b,i)=>b.onclick=()=>{more=more===i?null:i;clocks();clearTimeout(mt);mt=setTimeout(()=>{more=null;clocks()},4000)})
+$('ctabs').insertAdjacentHTML('beforeend',['World','Digital','Flip','Analogue','Classic'].map(n=>'<button>'+n+'</button>').join(''))
+const ctab=all('#ctabs button'),cfs=all('.cf'),cbg=[...$('cBg').children]
+function pickFace(i){cf=i;$('clk').dataset.f=i;$('cind').style.transform='translateX('+i*144+'px)';ctab.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));cfs.forEach((f,j)=>f.classList.toggle('off',j!==i));cbg.forEach((f,j)=>f.classList.toggle('off',j!==i));clocks();sweep()}
+ctab.forEach((b,i)=>b.onclick=()=>pickFace(i))
+$('aM').innerHTML=Array.from({length:60},(_,i)=>'<line y1="-'+(i%5?160:150)+'" y2="-164" stroke-width="'+(i%5?2:6)+'" opacity="'+(i%5?.5:1)+'" transform="rotate('+i*6+')"/>').join('')
+const wall=(z,d)=>{const o=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(d).map(x=>[x.type,+x.value]));return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)/60000}
+const fls=all('.fl')
+fls.forEach(f=>f.innerHTML='<div class="u"><b></b></div><div class="d"><b></b></div>')
+function flip(f,v){const old=f.dataset.v;if(old===v)return;f.dataset.v=v;all('.mv',f).forEach(x=>x.remove())
+ const [u,d]=f.children,ub=u.firstChild,db=d.firstChild;ub.textContent=v
+ if(!old||calm.matches){db.textContent=v;return}
+ db.textContent=old
+ const a=u.cloneNode(true),b=d.cloneNode(true);a.className='u mv';b.className='d mv';a.firstChild.textContent=old;b.firstChild.textContent=v;f.append(a,b)
+ a.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:230,easing:'ease-in',fill:'forwards'})
+ b.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:330,delay:230,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}).onfinish=()=>{if(f.dataset.v===v)db.textContent=v;a.remove();b.remove()}}
+function clocks(){const d=new Date(),sec=pad(d.getSeconds()),q=parts(),n=c12(q.m),[h,m]=n.split(':')
+ if(cf===0){const home=wall(cities[0][1],d);all('.city').forEach((el,i)=>{const z=cities[i][1],w=wall(z,d),mm=((w%1440)+1440)%1440,o=home-w;roll(el.querySelector('.ct'),c12(mm));const days=Math.floor(w/1440)-Math.floor(home/1440);swap(el.querySelector('.cd'),more===i?(i?span(Math.abs(o)).replace(' min','')+(o>0?' behind':' ahead'):'Your time'):ap(mm)+(days<0?' yesterday':days>0?' tomorrow':''))})}
+ if(cf===1){roll($('dT'),n);swap($('dA'),ap(q.m));roll($('dS'),sec)}
+ if(cf===2){flip(fls[0],h);flip(fls[1],m);flip(fls[2],sec);$('flA').textContent=ap(q.m)}
+ if(cf===4){roll($('kT'),n);$('kA').textContent=ap(q.m)}}
+function hands(){const d=new Date(),s=d.getSeconds()+(calm.matches?0:d.getMilliseconds()/1000),m=parts().m+s/60;$('aS').setAttribute('transform','rotate('+s*6+')');$('aN').setAttribute('transform','rotate('+(m%60)*6+')');$('aH').setAttribute('transform','rotate('+m%720/2+')')}
+const showing=()=>(cur===1||nb===1)&&!document.hidden
+function sweep(){if(cf===3){hands();if(!calm.matches)run('hands',()=>{if(!showing()||cf!==3)return false;hands()})}}
+document.addEventListener('visibilitychange',()=>{if(showing()){clocks();sweep()}})
+;(function beat(){if(showing()){clocks();if(calm.matches&&cf===3)hands()}setTimeout(beat,1005-Date.now()%1000)})()
+
+/* ---- prayer ---- */
+const pr=[['Fajr',295],['Dhuhr',795],['Asr',1020],['Maghrib',1219],['Isha',1310]];let pick=null,pt
+pr.forEach(([n,m],i)=>{const b=document.createElement('button');b.className='pr';b.style.left=i*152+'px';b.innerHTML='<span class="sw" style="font-size:20px">'+n+'</span><span class="b" style="font-size:35px;letter-spacing:-1px">'+(i===3?'+10':c12(m))+'<span style="font-size:18px;letter-spacing:0;margin-left:5px">'+(i===3?'min':ap(m))+'</span></span>';b.onclick=()=>{pick=i;pray();clearTimeout(pt);pt=setTimeout(()=>{pick=null;pray()},5000)};$('prs').append(b)})
+function pray(){let nx=pr.findIndex(x=>x[1]>now.m);const late=nx<0;if(late)nx=0;const i=pick??nx
+ $('pill').style.transform='translateX('+i*152+'px)';all('.pr').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('past',!late&&j<nx)})
+ swap($('yK'),i===nx?(late?'Next iqamah, tomorrow':'Next iqamah'):'Iqamah');swap($('yN'),pr[i][0]);swap($('yT'),i===3?'10 min after adhan':c12(pr[i][1])+' '+ap(pr[i][1]))}
+
+/* ---- focus ---- */
+const L=2*Math.PI*172,ring=$('fRing');ring.style.strokeDasharray=L;let mins=25,total=1500,left=1500,st='set',shown=1,endAt=0
+const arc=f=>{shown=f;ring.style.strokeDashoffset=L*(1-clamp(f,0,1));ring.style.opacity=f<.001?0:1}
+const face=()=>{const s=Math.ceil(left-.001);roll($('fTime'),Math.floor(s/60)+':'+pad(s%60))}
+$('lens').innerHTML=[5,15,25,50].map(m=>'<button class="btn len" data-m="'+m+'">'+m+' min</button>').join('')
+function panes(){$('fSet').classList.toggle('off',st!=='set');$('fRun').classList.toggle('off',st==='set');all('.len').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===mins)))
+ swap($('fPT'),st==='run'?'Pause':st==='done'?'Start again':'Resume');swap($('fSub'),st==='set'?'Ready':st==='pause'?'Paused':st==='done'?'Well done':'of '+total/60+' minutes')
+ swap($('fEnd'),st==='run'?'Ends at '+c12(Math.floor((now.m*60+new Date().getSeconds()+left)/60)%1440):st==='done'?'Session complete':'Take your time');$('fAdd').disabled=st==='done'||total>=10800;$('fAdd').style.opacity=$('fAdd').disabled?.45:1}
+all('.len').forEach(b=>b.onclick=()=>{mins=+b.dataset.m;total=left=mins*60;face();panes();tween('ring',0,1,700,arc)})
+function play(){st='run';endAt=performance.now()+left*1000;jobs.delete('ring');const gap=shown-left/total;let ease=1
+ panes();run('focus',dt=>{if(st!=='run')return false;left=Math.max(0,(endAt-performance.now())/1000);ease*=Math.exp(-dt*7);if(cur===3||nb===3){arc(left/total+gap*ease);face()}
+  if(!left){st='done';arc(0);face();panes();$('fPulse').className='a';void $('fPulse').offsetWidth;$('fPulse').className='a pulse';tween('ring',0,1,1100,arc);return false}})}
+$('fStart').onclick=play
+$('fPause').onclick=()=>{if(st==='run'){st='pause';panes()}else{if(st==='done'){total=left=mins*60}play()}}
+$('fAdd').onclick=()=>{const was=shown;total+=600;left+=600;endAt+=600000;if(st==='run')play();else{face();tween('ring',was,left/total,700,arc)}panes()}
+$('fReset').onclick=()=>{st='set';total=left=mins*60;face();panes();tween('ring',shown,1,700,arc)}
+
+/* ---- media ---- */
+const tr=[['Amber Tide','Mira Vale',234,6],['Salt Path','Mira Vale',201,2],['Green Hours','Olan Reed',258,1]];let ti=0,mp=82,on=true,vol=60
+for(const r of [$('mBg'),$('art')])r.innerHTML=tr.map((x,i)=>'<div class="cv" style="background-image:url(art/'+x[3]+'.jpg);opacity:'+(i?0:1)+'"></div>').join('')
+const mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60)),bar=()=>{$('mF').style.transform='scaleX('+mp/tr[ti][2]+')';$('m1').textContent=mmss(mp);$('m2').textContent=mmss(tr[ti][2])}
+function track(d){ti=(ti+d+tr.length)%tr.length;swap($('mT'),tr[ti][0]);swap($('mA'),tr[ti][1]);for(const r of [$('mBg'),$('art')])[...r.children].forEach((c,i)=>c.style.opacity=+(i===ti))
+ if(!calm.matches&&d)$('art').children[ti].animate([{transform:'translateX('+d*70+'px) scale(1.06)'},{transform:'none'}],{duration:650,easing:OUT});jobs.delete('seek');mp=d?0:mp;bar()}
+const mus=()=>run('music',dt=>{if(!on)return false;if(!jobs.has('seek'))mp+=dt;if(mp>=tr[ti][2])track(1);if(cur===5||nb===5)bar()})
+function volume(v){vol=clamp(v,0,100);$('mV').style.transform='scaleX('+vol/100+')';$('mVt').textContent=vol+'%'}
+$('mP').onclick=()=>{on=!on;$('player').classList.toggle('paused',!on);$('mP').setAttribute('aria-label',on?'Pause':'Play');if(on)mus()}
+all('.mb').forEach(b=>{const d=b.dataset;b.style.cssText+=';min-width:60px;height:60px';if(d.t)b.innerHTML='<svg style="display:block;margin:auto;'+(d.t<0?'transform:scaleX(-1)':'')+'" width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M5 4.500v15L16.500 12zM17.500 4.500H20v15h-2.500z"/></svg>'
+ b.onclick=()=>{if(d.t)track(+d.t);if(d.v)volume(vol+ +d.v);if(d.s)tween('seek',mp,clamp(mp+ +d.s,0,tr[ti][2]-1),420,v=>{mp=v;bar()})}})
+
+/* ---- monitor ---- */
+const gs=[['CPU','#6fc3ff',34],['GPU','#d58bff',72],['RAM','#6ff0cf',58]].map(([n,c,v])=>({n,c,v,s:0})),R=2*Math.PI*98
+$('rings').innerHTML=gs.map((g,i)=>'<div class="a" style="left:'+(36+i*254)+'px;top:92px;width:220px;height:220px"><svg width="220" height="220"><g transform="rotate(-90 110 110)" fill="none" stroke-width="12"><circle cx="110" cy="110" r="98" stroke="#ffffff2e"/><circle class="g" cx="110" cy="110" r="98" stroke="'+g.c+'" stroke-linecap="round" stroke-dasharray="'+R+'"/></g></svg><div class="a" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="b" style="font-size:64px;letter-spacing:-2px;line-height:1"><span class="gv"></span><span style="font-size:28px;letter-spacing:0">%</span></div><div class="b" style="font-size:21px;color:'+g.c+';margin-top:5px">'+g.n+'</div></div></div><div class="a k gs" style="left:'+(36+i*254)+'px;top:322px;width:220px;text-align:center;font-size:20px;color:#fff"></div>').join('')
+const gc=all('.g'),gv=all('.gv'),gt=all('.gs')
+const gauge=(g,i,to,ms)=>{const from=g.s;tween('g'+i,from,to,ms,v=>{g.s=v;gc[i].style.strokeDashoffset=R*(1-v/100);gv[i].textContent=Math.round(v)});gt[i].textContent=i===2?(to*.16).toFixed(1)+' of 16 GB':Math.round((i?50:46)+to*.25)+'°'}
+setInterval(()=>{if(cur!==6||nb!=null||document.hidden)return;gs.forEach((g,i)=>gauge(g,i,clamp(g.v+Math.round((Math.random()-.5)*(i===2?4:26)),4,97),900))},2200)
+
+/* ---- bedside ---- */
+let tapAt=0,bt;$('bed').onclick=e=>{if(e.timeStamp-tapAt<380){tapAt=0;clearTimeout(bt);swap($('bMsg'),'Quiet until 8:30 AM');go(0,1);return}
+ tapAt=e.timeStamp;swap($('bMsg'),'Double-tap to wake');clearTimeout(bt);bt=setTimeout(()=>swap($('bMsg'),'Quiet until 8:30 AM'),2000)}
+const hooks={1:()=>{clocks();sweep()},6:()=>gs.forEach((g,i)=>{g.s=0;gauge(g,i,g.v,1100+i*160)}),3:()=>{if(st==='run')face()}}
+
+pickFace(0);arc(1);face();track(0);volume(60);tick();panes();gs.forEach((g,i)=>gauge(g,i,g.v,1));mus();paint();mark(0)
+setInterval(()=>{if(parts().m!==now.m)tick()},1000)
+}
+</script></body></html>
